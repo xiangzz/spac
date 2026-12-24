@@ -1,9 +1,14 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "spac-inference-auth"
 version = "0.1.0"
 description = "SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains"
 readme = "README.md"
-license = { text = "MIT" }
+license = "LicenseRef-MITNC-1.1"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "torch>=2.0",
