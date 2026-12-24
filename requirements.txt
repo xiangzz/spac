@@ -1,0 +1,7 @@
+torch>=2.0
+torchvision>=0.15
+numpy>=1.24
+cryptography>=42.0
+matplotlib>=3.8
+scipy>=1.11
+pytest>=7.4

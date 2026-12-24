@@ -1,0 +1,49 @@
+{
+  "run_id": "b3-c5w1gate-20261007T095024Z",
+  "generated_utc": "20261007T095024Z",
+  "population_mode": "full-10000",
+  "purpose": "Stage-3 R1 weakness 4: evaluate the frozen W1 deployment accuracy gate (MINIMAL_PROJECT.md) \u2014 unexecuted in official C5 (split table is UNQUANTIZED split-vs-Plain equivalence). R2 scope correction: plan :200 fixes task accuracy at the full 10,000; the stratified 1,000 is the safety-eval subset and is reported under its own name.",
+  "configuration": {
+    "arm": "all-W1(edges1-3)",
+    "modes": [
+      "W0",
+      "W1",
+      "W1",
+      "W1"
+    ],
+    "scheme": "f2",
+    "N": 3,
+    "batch": 1,
+    "calibration_steps": [
+      0.08129328630101962,
+      0.06322929802842027,
+      0.17140242809385764
+    ],
+    "calibration_source": "official b3-c5-20261007T034806Z",
+    "seed_base": 400,
+    "prediction_readout": "recv_tensor(output edge cfg, final payload y) \u2014 what the client receives (C6 pattern)"
+  },
+  "population": {
+    "n": 10000,
+    "source": "full test 10,000 (task-accuracy population, plan :200)"
+  },
+  "plain_reference": {
+    "acc": 0.8417
+  },
+  "w1_deployed": {
+    "acc": 0.8416,
+    "drop_pp": 0.009999999999998899,
+    "pred_agreement_with_plain_pct": 99.16,
+    "verify_accepted": 10000,
+    "verify_total": 10000,
+    "flips_vs_plain": 84,
+    "harmful_flips_plain_correct_to_wrong": 29
+  },
+  "gate": {
+    "threshold_pp": 1.0,
+    "drop_pp": 0.009999999999998899,
+    "pass": true
+  },
+  "permanent_disclosure": "training selected the model on this test set (test-aware model selection); the Plain-vs-W1 difference is a DESCRIPTIVE paired difference on the observed test population \u2014 shared contamination does not guarantee generalization biases cancel",
+  "fails": []
+}

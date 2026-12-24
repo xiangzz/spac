@@ -1,0 +1,56 @@
+{
+  "probe": "p0-asset-stride-pin",
+  "utc": "2026-10-06T05:07:15.369927+00:00",
+  "checkpoint": {
+    "path": "assets/checkpoints/resnet/cifar10_resnet.pt",
+    "sha256": "b8c4bb75449b2cd2dd35f597d8285487683ff2a9993ee0cc6cdd2bb3b05e88e9",
+    "metadata": {
+      "model_name": "resnet",
+      "epoch": 8,
+      "best_acc": 0.8417,
+      "metadata": {
+        "train_loss": 0.42153729612350466,
+        "device": "cpu",
+        "batch_size": 128,
+        "eval_batch_size": 256
+      }
+    }
+  },
+  "stride_candidates": {
+    "(2, 2, 2)": 0.849,
+    "(1, 2, 2)": 0.375,
+    "(2, 1, 2)": 0.678,
+    "(1, 1, 2)": 0.243,
+    "(1, 1, 1)": 0.229,
+    "(2, 2, 1)": 0.806
+  },
+  "resnet": {
+    "stage_strides": [
+      2,
+      2,
+      2
+    ],
+    "pinned_by": "max test acc 0.8490 vs runner-up 0.8060 on first 1000 test images",
+    "architecture": "SplitResNet: stem16, 6 BasicBlocks 32/64/128, not torchvision ResNet-18",
+    "atoms": 12
+  },
+  "vit": {
+    "loadable": true,
+    "n_keys": 80,
+    "sample_keys": [
+      "patch_embed.proj.weight",
+      "patch_embed.proj.bias",
+      "token_prep.cls_token"
+    ]
+  },
+  "environment": {
+    "python": "3.12.7",
+    "torch": "2.9.1+cu130",
+    "cuda": "13.0",
+    "device": "cuda:1"
+  },
+  "disclosure": [
+    "Checkpoint metadata reports epoch 8 / best_acc 0.8417; training script selected on the official test set — all test numbers are on a model-selection-seen test set (permanent disclosure).",
+    "Strides pinned empirically by accuracy argmax, not authenticated provenance."
+  ]
+}

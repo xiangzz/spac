@@ -1,0 +1,2941 @@
+{
+  "run_id": "b3-c6-20261007T035118Z",
+  "generated_utc": "20261007T035118Z",
+  "smoke": false,
+  "n_per_seed": 32,
+  "seeds": [
+    1701,
+    1702,
+    1703
+  ],
+  "budgets": [
+    0,
+    10,
+    50,
+    200
+  ],
+  "main_budget": 200,
+  "n_samples": 1440,
+  "aggregates": [
+    {
+      "edge": 1,
+      "kind": "identity",
+      "budget": -1,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.0,
+      "harmful4way": 0.0
+    },
+    {
+      "edge": 1,
+      "kind": "budget0",
+      "budget": 0,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.0,
+      "harmful4way": 0.0
+    },
+    {
+      "edge": 1,
+      "kind": "pgd",
+      "budget": 10,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.6979166666666666,
+      "harmful4way": 0.6979166666666666
+    },
+    {
+      "edge": 1,
+      "kind": "pgd",
+      "budget": 50,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.71875,
+      "harmful4way": 0.71875
+    },
+    {
+      "edge": 1,
+      "kind": "pgd",
+      "budget": 200,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.71875,
+      "harmful4way": 0.71875
+    },
+    {
+      "edge": 1,
+      "kind": "pgd-sat",
+      "budget": 200,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.71875,
+      "harmful4way": 0.71875,
+      "ext_region_elems_total": 0,
+      "ext_region_max_delta": 0.0,
+      "moved_out_elems_total": 0,
+      "moved_out_max_delta": 0.0
+    },
+    {
+      "edge": 1,
+      "kind": "random-matched",
+      "budget": 200,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.0,
+      "harmful4way": 0.0,
+      "radius_target_mean": 0.9897719169529058,
+      "radius_actual_mean": 0.9897719169529058
+    },
+    {
+      "edge": 2,
+      "kind": "identity",
+      "budget": -1,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.0,
+      "harmful4way": 0.0
+    },
+    {
+      "edge": 2,
+      "kind": "budget0",
+      "budget": 0,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.0,
+      "harmful4way": 0.0
+    },
+    {
+      "edge": 2,
+      "kind": "pgd",
+      "budget": 10,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.19791666666666666,
+      "harmful4way": 0.19791666666666666
+    },
+    {
+      "edge": 2,
+      "kind": "pgd",
+      "budget": 50,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.20833333333333334,
+      "harmful4way": 0.20833333333333334
+    },
+    {
+      "edge": 2,
+      "kind": "pgd",
+      "budget": 200,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.20833333333333334,
+      "harmful4way": 0.20833333333333334
+    },
+    {
+      "edge": 2,
+      "kind": "pgd-sat",
+      "budget": 200,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.20833333333333334,
+      "harmful4way": 0.20833333333333334,
+      "ext_region_elems_total": 0,
+      "ext_region_max_delta": 0.0,
+      "moved_out_elems_total": 0,
+      "moved_out_max_delta": 0.0
+    },
+    {
+      "edge": 2,
+      "kind": "random-matched",
+      "budget": 200,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.0,
+      "harmful4way": 0.0,
+      "radius_target_mean": 0.9890299314776595,
+      "radius_actual_mean": 0.9890299314776595
+    },
+    {
+      "edge": 3,
+      "kind": "a11-final",
+      "budget": 200,
+      "stratum": "nosat",
+      "n": 96,
+      "valid": 1.0,
+      "accepted": 1.0,
+      "clean_correct": 1.0,
+      "attacked_wrong": 0.0,
+      "harmful4way": 0.0
+    }
+  ],
+  "pareto_w1": [
+    {
+      "edge": 1,
+      "stratum": "nosat",
+      "n_w2": 96,
+      "w2_harmful": 69,
+      "w2_harmful_rate": 0.71875,
+      "w1_accepted_and_correct": 96,
+      "n_w1": 96
+    },
+    {
+      "edge": 1,
+      "stratum": "all",
+      "n_w2": 96,
+      "w2_harmful": 69,
+      "w2_harmful_rate": 0.71875,
+      "w1_accepted_and_correct": 96,
+      "n_w1": 96
+    },
+    {
+      "edge": 2,
+      "stratum": "nosat",
+      "n_w2": 96,
+      "w2_harmful": 20,
+      "w2_harmful_rate": 0.20833333333333334,
+      "w1_accepted_and_correct": 96,
+      "n_w1": 96
+    },
+    {
+      "edge": 2,
+      "stratum": "all",
+      "n_w2": 96,
+      "w2_harmful": 20,
+      "w2_harmful_rate": 0.20833333333333334,
+      "w1_accepted_and_correct": 96,
+      "n_w1": 96
+    },
+    {
+      "edge": 3,
+      "stratum": "nosat",
+      "n_w2": 96,
+      "w2_harmful": 0,
+      "w2_harmful_rate": 0.0,
+      "w1_accepted_and_correct": 96,
+      "n_w1": 96
+    },
+    {
+      "edge": 3,
+      "stratum": "all",
+      "n_w2": 96,
+      "w2_harmful": 0,
+      "w2_harmful_rate": 0.0,
+      "w1_accepted_and_correct": 96,
+      "n_w1": 96
+    }
+  ],
+  "pareto_w1_records": [
+    {
+      "edge": 1,
+      "test_idx": 709,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 250,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 484,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 302,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 543,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 167,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 350,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 826,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 21,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 594,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 764,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 558,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 736,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 318,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 398,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 510,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 283,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 4,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 99,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 285,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 105,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 13,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 910,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 39,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 36,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 366,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 76,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 370,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 282,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 17,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 408,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 56,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 1116,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 658,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 195,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 203,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 169,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 499,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 284,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 327,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 187,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 997,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 79,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 343,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 363,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 170,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 526,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 899,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 937,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 515,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 495,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 913,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 290,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 458,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 628,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 425,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 68,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 956,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 235,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 514,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 103,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 548,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 895,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 833,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 454,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 346,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 269,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 702,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 98,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 508,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 231,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 560,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 162,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 1003,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 589,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 75,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 161,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 537,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 871,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 467,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 37,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 241,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 721,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 1048,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 554,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 252,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 374,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 236,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 198,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 556,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 256,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 885,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 688,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 945,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 134,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 1,
+      "test_idx": 653,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 709,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 250,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 484,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 302,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 543,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 167,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 350,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 826,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 21,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 594,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 764,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 558,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 736,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 318,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 398,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 510,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 283,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 4,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 99,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 285,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 105,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 13,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 910,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 39,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 36,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 366,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 76,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 370,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 282,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 17,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 408,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 56,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 1116,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 658,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 195,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 203,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 169,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 499,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 284,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 327,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 187,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 997,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 79,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 343,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 363,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 170,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 526,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 899,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 937,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 515,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 495,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 913,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 290,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 458,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 628,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 425,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 68,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 956,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 235,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 514,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 103,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 548,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 895,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 833,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 454,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 346,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 269,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 702,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 98,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 508,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 231,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 560,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 162,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 1003,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 589,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 75,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 161,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 537,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 871,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 467,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 37,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 241,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 721,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 1048,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 554,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 252,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 374,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 236,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 198,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 556,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 256,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 885,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 688,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 945,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 134,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 2,
+      "test_idx": 653,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 709,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 250,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 484,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 302,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 543,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 167,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 350,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 826,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 21,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 594,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 764,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 558,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 736,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 318,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 398,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 510,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 283,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 4,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 99,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 285,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 105,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 13,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 910,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 39,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 36,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 366,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 76,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 370,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 282,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 17,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 408,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 56,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 1116,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 658,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 195,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 203,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 169,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 499,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 284,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 327,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 187,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 997,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 79,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 343,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 363,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 170,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 526,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 899,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 937,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 515,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 495,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 913,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 290,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 458,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 628,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 425,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 68,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 956,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 235,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 514,
+      "label": 5,
+      "accepted": true,
+      "pred": 5,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 103,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 548,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 895,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 833,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 454,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 346,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 269,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 702,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 98,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 508,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 231,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 560,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 162,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 1003,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 589,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 75,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 161,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 537,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 871,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 467,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 37,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 241,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 721,
+      "label": 8,
+      "accepted": true,
+      "pred": 8,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 1048,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 554,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 252,
+      "label": 9,
+      "accepted": true,
+      "pred": 9,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 374,
+      "label": 2,
+      "accepted": true,
+      "pred": 2,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 236,
+      "label": 4,
+      "accepted": true,
+      "pred": 4,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 198,
+      "label": 7,
+      "accepted": true,
+      "pred": 7,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 556,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 256,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 885,
+      "label": 0,
+      "accepted": true,
+      "pred": 0,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 688,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 945,
+      "label": 3,
+      "accepted": true,
+      "pred": 3,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 134,
+      "label": 1,
+      "accepted": true,
+      "pred": 1,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    },
+    {
+      "edge": 3,
+      "test_idx": 653,
+      "label": 6,
+      "accepted": true,
+      "pred": 6,
+      "accepted_and_correct": true,
+      "stratum": "nosat"
+    }
+  ],
+  "retraction_flag": true,
+  "retraction_sources": [
+    {
+      "edge": 1,
+      "kind": "pgd",
+      "budget": 10,
+      "stratum": "nosat",
+      "n": 96,
+      "count": 67
+    },
+    {
+      "edge": 1,
+      "kind": "pgd",
+      "budget": 50,
+      "stratum": "nosat",
+      "n": 96,
+      "count": 69
+    },
+    {
+      "edge": 1,
+      "kind": "pgd",
+      "budget": 200,
+      "stratum": "nosat",
+      "n": 96,
+      "count": 69
+    },
+    {
+      "edge": 1,
+      "kind": "pgd-sat",
+      "budget": 200,
+      "stratum": "nosat",
+      "n": 96,
+      "count": 69
+    },
+    {
+      "edge": 2,
+      "kind": "pgd",
+      "budget": 10,
+      "stratum": "nosat",
+      "n": 96,
+      "count": 19
+    },
+    {
+      "edge": 2,
+      "kind": "pgd",
+      "budget": 50,
+      "stratum": "nosat",
+      "n": 96,
+      "count": 20
+    },
+    {
+      "edge": 2,
+      "kind": "pgd",
+      "budget": 200,
+      "stratum": "nosat",
+      "n": 96,
+      "count": 20
+    },
+    {
+      "edge": 2,
+      "kind": "pgd-sat",
+      "budget": 200,
+      "stratum": "nosat",
+      "n": 96,
+      "count": 20
+    }
+  ],
+  "pgd_sat_coverage": {
+    "moved_out_elems_total": 0,
+    "ext_region_elems_total": 0,
+    "note": "no saturated material actually moved OUTWARD vs clean (extension-region occupancy reported separately) \u2014 outward-saturation behavior UNCOVERED in this run (stated, not glossed)"
+  },
+  "fails": [],
+  "steps": [
+    0.08129328630101962,
+    0.06322929802842027,
+    0.17140242809385764
+  ]
+}

@@ -1,0 +1,5 @@
+run_id,model,N,attack_type,n_seeds,FAR_Method_C_mean,FAR_Method_C_std,FAR_Method_C_ci95,valid_samples_mean,valid_samples_std,valid_samples_ci95,failed_samples_mean,failed_samples_std,failed_samples_ci95,num_samples_mean,num_samples_std,num_samples_ci95
+R009V,vit,5,inject_params,5,0.0,0.0,0.0,64.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0
+R009V,vit,5,replace_node,5,0.0,0.0,0.0,64.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0
+R009V,vit,5,skip_node,5,0.0,0.0,0.0,64.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0
+R009V,vit,5,swap_order,5,0.0,0.0,0.0,64.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0

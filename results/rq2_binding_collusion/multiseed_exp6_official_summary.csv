@@ -1,0 +1,20 @@
+run_id,variant,model,N,condition,metric,extra_key,n_seeds,baseline_e_value_mean,baseline_e_value_std,baseline_e_value_ci95,method_c_value_mean,method_c_value_std,method_c_value_ci95,ablation_value_mean,ablation_value_std,ablation_value_ci95,extra_value_mean,extra_value_std,extra_value_ci95,num_samples_mean,num_samples_std,num_samples_ci95
+R017,w/o mu_i,mlp,3,inject_params,FAR,,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,,,,64.0,0.0,0.0
+R017,w/o mu_i,mlp,5,inject_params,FAR,,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,,,,64.0,0.0,0.0
+R017,w/o mu_i,mlp,10,inject_params,FAR,,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,,,,64.0,0.0,0.0
+R018,w/o sid/nonce,mlp,3,cross_session_replay,replay_accept_rate,sid_changed_rate,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,64.0,0.0,0.0
+R018,w/o sid/nonce,mlp,5,cross_session_replay,replay_accept_rate,sid_changed_rate,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,64.0,0.0,0.0
+R018,w/o sid/nonce,mlp,10,cross_session_replay,replay_accept_rate,sid_changed_rate,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,64.0,0.0,0.0
+R019,w/o u_i/v_i,mlp,3,target_hop=2;strength=0.05,AIR,injection_l2_mean,5,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.097242,0.003521,0.003086,64.0,0.0,0.0
+R019,w/o u_i/v_i,mlp,3,target_hop=2;strength=0.1,AIR,injection_l2_mean,5,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.194484,0.007041,0.006172,64.0,0.0,0.0
+R019,w/o u_i/v_i,mlp,3,target_hop=2;strength=0.2,AIR,injection_l2_mean,5,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.388968,0.014083,0.012345,64.0,0.0,0.0
+R019,w/o u_i/v_i,mlp,3,target_hop=2;strength=0.5,AIR,injection_l2_mean,5,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.972421,0.035208,0.030861,64.0,0.0,0.0
+R020,w/o z_i,identity_chain,3,skip_then_backfill,FAR,,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,,,,64.0,0.0,0.0
+R020,w/o z_i,identity_chain,3,swap_order,FAR,,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,,,,64.0,0.0,0.0
+R020,w/o z_i,identity_chain,5,skip_then_backfill,FAR,,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,,,,64.0,0.0,0.0
+R020,w/o z_i,identity_chain,5,swap_order,FAR,,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,,,,64.0,0.0,0.0
+R020,w/o z_i,identity_chain,10,skip_then_backfill,FAR,,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,,,,64.0,0.0,0.0
+R020,w/o z_i,identity_chain,10,swap_order,FAR,,5,,,,0.0,0.0,0.0,1.0,0.0,0.0,,,,64.0,0.0,0.0
+R021,HMAC -> Signature,mlp,3,honest_inference,signature_over_hmac_ratio,signature_over_hmac_ratio,5,,,,0.580782,0.015553,0.013633,1.114671,0.008562,0.007505,1.581872,0.018647,0.016344,64.0,0.0,0.0
+R021,HMAC -> Signature,mlp,5,honest_inference,signature_over_hmac_ratio,signature_over_hmac_ratio,5,,,,0.952603,0.005179,0.004539,1.837363,0.007297,0.006396,1.679904,0.005759,0.005048,64.0,0.0,0.0
+R021,HMAC -> Signature,mlp,10,honest_inference,signature_over_hmac_ratio,signature_over_hmac_ratio,5,,,,1.929139,0.011101,0.009731,3.677858,0.011566,0.010138,1.706019,0.003909,0.003427,64.0,0.0,0.0

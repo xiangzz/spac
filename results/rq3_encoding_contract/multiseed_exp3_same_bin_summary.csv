@@ -1,0 +1,3 @@
+model,N,encoding,target_hop,n_seeds,n_total,attack_success_total,attack_success_rate_mean,label_flip_total,label_flip_rate_mean,max_output_drift_linf_global,max_output_drift_linf_mean,max_output_drift_linf_std,max_output_drift_linf_ci95,mean_relative_drift_mean,mean_relative_drift_std,mean_relative_drift_ci95
+mlp,5,int8,2,5,320,0,0.0,2,0.00625,0.001681,0.001465,0.00018,0.000158,0.011337,0.00197,0.001727
+resnet,5,int8,2,5,320,6,0.01875,0,0.0,0.005813,0.004346,0.001443,0.001265,0.029444,0.008587,0.007526

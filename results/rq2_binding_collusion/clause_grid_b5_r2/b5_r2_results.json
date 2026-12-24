@@ -1,0 +1,107 @@
+{
+  "run_id": "b5-r2-20261007T075927Z",
+  "generated_utc": "20261007T075927Z",
+  "smoke": false,
+  "official": true,
+  "n_submissions": 5184,
+  "construction_errors": 0,
+  "seeds": [
+    2101,
+    2102,
+    2103
+  ],
+  "inputs": [
+    3,
+    10,
+    21,
+    27,
+    44,
+    52,
+    74,
+    90
+  ],
+  "input_labels": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "input_class_composition": {
+    "0": 8
+  },
+  "xchecks": {
+    "Local-C": 864,
+    "Local+C": 864,
+    "F2-C": 864,
+    "F2+C": 864,
+    "S-C": 864,
+    "S+C": 864
+  },
+  "gates": {
+    "g1_CB": true,
+    "g2_OB": true,
+    "g3_H_cache": true,
+    "g4_regression": true,
+    "g5_inline_xcheck": true,
+    "g6_module_axis": true,
+    "g7_judge_evidence": true,
+    "g8_archive_replay": true,
+    "g9_noise": true
+  },
+  "ast_check_inline": true,
+  "fails": [],
+  "params": {
+    "configs": [
+      [
+        "Local-C",
+        "f1",
+        false
+      ],
+      [
+        "Local+C",
+        "f1",
+        true
+      ],
+      [
+        "F2-C",
+        "f2",
+        false
+      ],
+      [
+        "F2+C",
+        "f2",
+        true
+      ],
+      [
+        "S-C",
+        "s",
+        false
+      ],
+      [
+        "S+C",
+        "s",
+        true
+      ]
+    ],
+    "modules": [
+      "cache",
+      "retry"
+    ],
+    "scenarios": [
+      "H",
+      "CB",
+      "OB",
+      "splice-route",
+      "s5-malicious",
+      "tag-reuse",
+      "cross-session",
+      "s10-boundary",
+      "noise-gap"
+    ],
+    "module_hop": 2
+  }
+}

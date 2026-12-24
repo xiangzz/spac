@@ -1,0 +1,17 @@
+run_id,model,N,attack,delta,n_seeds,ASR_Baseline_A_mean,ASR_Baseline_A_std,ASR_Baseline_A_ci95,FAR_Method_C_mean,FAR_Method_C_std,FAR_Method_C_ci95,distance_mean_mean,distance_mean_std,distance_mean_ci95,num_samples_mean,num_samples_std,num_samples_ci95
+R006V,vit,5,random_proxy,0.001,5,0.0,0.0,0.0,0.0,0.0,0.0,2.590781,0.237855,0.20849,64.0,0.0,0.0
+R006V,vit,5,random_proxy,0.01,5,0.0,0.0,0.0,0.0,0.0,0.0,2.590781,0.237855,0.20849,64.0,0.0,0.0
+R006V,vit,5,random_proxy,0.1,5,0.0,0.0,0.0,0.0,0.0,0.0,2.590781,0.237855,0.20849,64.0,0.0,0.0
+R006V,vit,5,random_proxy,1.0,5,0.0,0.0,0.0,0.0,0.0,0.0,2.590781,0.237855,0.20849,64.0,0.0,0.0
+R006V,vit,5,single_machine_full_model,0.001,5,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0
+R006V,vit,5,single_machine_full_model,0.01,5,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0
+R006V,vit,5,single_machine_full_model,0.1,5,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0
+R006V,vit,5,single_machine_full_model,1.0,5,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0
+R006V,vit,10,random_proxy,0.001,5,0.0,0.0,0.0,0.0,0.0,0.0,2.590781,0.237855,0.20849,64.0,0.0,0.0
+R006V,vit,10,random_proxy,0.01,5,0.0,0.0,0.0,0.0,0.0,0.0,2.590781,0.237855,0.20849,64.0,0.0,0.0
+R006V,vit,10,random_proxy,0.1,5,0.0,0.0,0.0,0.0,0.0,0.0,2.590781,0.237855,0.20849,64.0,0.0,0.0
+R006V,vit,10,random_proxy,1.0,5,0.0,0.0,0.0,0.0,0.0,0.0,2.590781,0.237855,0.20849,64.0,0.0,0.0
+R006V,vit,10,single_machine_full_model,0.001,5,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0
+R006V,vit,10,single_machine_full_model,0.01,5,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0
+R006V,vit,10,single_machine_full_model,0.1,5,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0
+R006V,vit,10,single_machine_full_model,1.0,5,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,64.0,0.0,0.0

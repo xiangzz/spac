@@ -1,0 +1,19 @@
+[project]
+name = "spac-inference-auth"
+version = "0.1.0"
+description = "SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.0",
+    "torchvision>=0.15",
+    "numpy>=1.24",
+    "cryptography>=42.0",
+    "matplotlib>=3.8",
+    "scipy>=1.11",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
