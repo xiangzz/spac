@@ -4,7 +4,7 @@
 
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 
-Reference implementation, frozen verification suite, checkpoints, and archived evaluation artifacts accompanying **"SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains"** (submitted to *IEEE Transactions on Network and Service Management*).
+Reference implementation, frozen verification suite, checkpoints, and archived evaluation artifacts accompanying **"SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains"**.
 
 ## Overview
 
@@ -118,10 +118,6 @@ Official five-seed set across multi-seed experiments: `{42, 52, 62, 72, 82}`. Ze
 ## License
 
 This repository is licensed under the **MIT + No Capture License (`MITNC-1.1`)** — see [`LICENSE`](LICENSE) and the upstream license project at <https://github.com/the-shop/mitnc> (SPDX identifier: `LicenseRef-MITNC-1.1`).
-
-- **`NC` means No Capture, not NonCommercial:** commercial use, forks, and resale are permitted for everyone who is not an Excluded Party as defined in Section 2 of the license.
-- **Source-available, not OSI Open Source:** `MITNC-1.1` restricts "Excluded Parties" (entities meeting the Section 2(a) conduct criteria) and reserves all text and data mining (TDM) rights, including under EU Directive 2019/790 Art. 4(3). Forges such as GitHub display it as `Other`.
-- **Third-party materials:** external dependencies, datasets (e.g., CIFAR-10), and other third-party components remain under their respective original licenses.
 
 ## Citation
 

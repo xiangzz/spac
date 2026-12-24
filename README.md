@@ -6,7 +6,7 @@
 
 > 中文标题：SPAC——面向分布式推理服务链的会话绑定路径认证
 
-本仓库提供论文 **"SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains"**（投稿至 *IEEE Transactions on Network and Service Management*）的参考实现、冻结验证套件、模型检查点（checkpoints）以及归档的评估实验产物。
+本仓库提供论文 **"SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains"**的参考实现、冻结验证套件、模型检查点（checkpoints）以及归档的评估实验产物。
 
 ## 概述
 
@@ -125,10 +125,6 @@ python spac/tests/b3_c5_w1gate.py
 ## 许可证
 
 本仓库采用 **MIT + No Capture License（`MITNC-1.1`）** 授权——完整条款见 [`LICENSE`](LICENSE) 及协议上游项目 <https://github.com/the-shop/mitnc>（SPDX 标识符：`LicenseRef-MITNC-1.1`）。
-
-- **`NC` 指 No Capture（禁止攫取），而非 NonCommercial（非商业）：** 对于不属于协议第 2 条所定义“排除主体（Excluded Party）”的任何个人或组织，商业使用、分叉（fork）和转售均完全自由。
-- **源码可用（Source-Available），而非 OSI 定义的开源协议：** `MITNC-1.1` 限制符合第 2(a) 条行为标准的“排除主体”（在公开第三方作品上训练通用/基础模型，同时对公众实施不对称研究限制或前沿模型 VIP 排他门槛的实体），并明确保留全部文本与数据挖掘（TDM）权利（包括欧盟指令 2019/790 第 4(3) 条下的权利）。因此 GitHub 等平台会将其显示为 `Other`。
-- **第三方材料：** 外部依赖库、数据集（如 CIFAR-10）及其他第三方组件仍遵循其各自原始的许可证条款。
 
 ## 引用
 
