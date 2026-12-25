@@ -166,6 +166,8 @@ def run_activation_injection_experiment(
         for target_hop in effective_hops:
             hop_summary = {}
             for strength in strengths:
+                # Historical *_air fields count verifier acceptance only.
+                # The separate mean shift is not a joint event count.
                 method_accepts = 0
                 baseline_accepts = 0
                 injection_norms = []

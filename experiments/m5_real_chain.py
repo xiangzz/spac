@@ -436,7 +436,7 @@ def run_single_config(
         verdict = verify_proof(proof, registry, session, x_input)
         qmatch = encode_activation(proof.output, mode=quantization) == encode_activation(plain_output, mode=quantization)
         accept = int(verdict.accepted)
-        frr_indicator = int(not (verdict.accepted and qmatch))
+        frr_indicator = 1 - accept  # QMatch is a separate reference comparison.
 
         breakdown = proof_size_breakdown(proof)
         plain_total_ms = float(plain_hops[-1]["chain_total_ms"]) if plain_hops else 0.0

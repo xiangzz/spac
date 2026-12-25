@@ -1,12 +1,13 @@
 """Reproducible Baseline B / C-1 / C-2 / E / SPAC evaluation on MLP N=5 (5 seeds, n=320).
 
-Lives strictly inside xzz_verify/ and imports existing repo modules read-only.
+Writes new results separately from the historical summaries.
 """
 from __future__ import annotations
 
 import csv
 import json
-import math
+import argparse
+from collections import Counter
 import sys
 from pathlib import Path
 
@@ -27,6 +28,7 @@ from src.attacks.topology import create_unauthorized_shard_like
 from src.baselines.baseline_b import compute_end_mac, verify_baseline_b
 from src.baselines.baseline_e import (
     CRAProofBundle,
+    run_cra_inference,
     create_cra_node_chain,
     build_cra_registry,
     init_cra_chain_state,
@@ -213,7 +215,67 @@ def run_full_proxy_mlp(shards, x_input):
     return a
 
 
+ORACLE = "proxy_oracle_same_y_terminal_key"
+
+
+def record_trial(counts, build, verify, reference):
+    """Only completed verdicts enter n. A failed precondition is not a rejection."""
+    counts["attempted"] += 1
+    try:
+        sample, output = build()
+        counts["constructed"] += 1
+        if not torch.equal(output.detach().cpu(), reference.detach().cpu()):
+            counts["output_mismatch"] += 1
+            return
+        counts["submitted"] += 1
+        accepted = verify(sample)
+        if not isinstance(accepted, bool):
+            raise TypeError("expected a boolean verdict")
+    except (RuntimeError, ValueError, TypeError) as error:
+        counts["exceptions"] += 1
+        print(f"Excluded trial: {error}", file=sys.stderr)
+        return
+    counts["n"] += 1
+    counts["acc"] += int(accepted)
+    counts["rejected"] += int(not accepted)
+
+
+def evaluate_oracle(counts, shards, keys, route_id, seed, session, x, y_ref, mac_ref,
+                    registry, cra_registry):
+    # Keep the reference MLP and terminal key. Only the prefix keys differ.
+    test_keys = [generate_key(seed=seed + 5000 + j) for j in range(N_DEPTH - 1)] + [keys[-1]]
+
+    def endpoint():
+        y = run_full_proxy_mlp(shards, x)
+        return (y, compute_end_mac(keys[-1], session.sid, y, enc_mode=QUANT)), y
+
+    def build(run):
+        if run is run_cra_inference:
+            chain = create_cra_node_chain(shards, test_keys, route_id)
+        else:
+            chain = create_node_chain(shards, test_keys, route_id, quantization=QUANT)
+        proof = run(chain, x, session)
+        return proof, proof.output
+
+    record_trial(counts["Baseline_B", ORACLE], endpoint,
+                 lambda pair: verify_baseline_b(*pair, y_ref, mac_ref, enc_mode=QUANT), y_ref)
+    for scheme, run, check in (
+        ("Baseline_C1_no_z_with_uv", run_inference_wo_chain_state, verify_proof_wo_chain_state),
+        ("Baseline_C2_no_z_no_uv", run_inference_wo_chain_state, verify_pure_independent_per_hop),
+        ("SPAC", run_authenticated_inference, verify_proof),
+    ):
+        record_trial(counts[scheme, ORACLE], lambda: build(run),
+                     lambda proof: check(proof, registry, session, x).accepted, y_ref)
+    record_trial(counts["Baseline_E_CRA", ORACLE], lambda: build(run_cra_inference),
+                 lambda proof: verify_cra_proof(proof, cra_registry, session).accepted, y_ref)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--oracle-only", action="store_true")
+    parser.add_argument("--output-dir", type=Path,
+                        default=REPO_ROOT / "refine-logs/baseline-recheck")
+    args = parser.parse_args()
     device = resolve_experiment_device("cuda" if torch.cuda.is_available() else "cpu")
     print("Device:", device)
 
@@ -224,10 +286,12 @@ def main():
         "replace_node_unkeyed",              # hop 2 replaced by unauthorized shard with wrong key/ID/measurement
         "swap_order_naive",                  # physical swap (2,3) on real MLP
         "swap_order_resign_identity",        # forged logical order after swap (2,3) on identity_chain (isolates z_i)
-        "aia_hop2_s02",                      # AIA-1 at hop 2, strength 0.2 (output-changing rate = AIR)
+        "aia_hop2_s02",                      # AIA-1 at hop 2, strength 0.2 (acceptance only)
     ]
 
-    counts = {(s, a): {"acc": 0, "n": 0} for s in schemes for a in attacks}
+    if args.oracle_only:
+        attacks = [ORACLE]
+    counts = {(s, a): Counter() for s in schemes for a in attacks}
 
     for seed in SEEDS:
         route_id = f"route_xzz_bc_{N_DEPTH}"
@@ -239,42 +303,48 @@ def main():
         cra_nodes = create_cra_node_chain(shards, keys, route_id)
         cra_registry = build_cra_registry(cra_nodes)
 
-        # Unauthorized hop-2 replacement node
-        fake_shard = create_unauthorized_shard_like(shards[1], seed=seed + 9999)
-        fake_key = generate_key(seed=seed + 9999)
-        rep_nodes = list(nodes)
-        rep_nodes[1] = AuthenticatedNode(
-            index=nodes[1].index,
-            device_id="dev_attacker_fake",
-            key=fake_key,
-            model_shard=fake_shard,
-            route_id=route_id,
-            quantization=QUANT,
-        )
-        rep_cra_nodes = create_cra_node_chain(
-            [s if idx != 1 else fake_shard for idx, s in enumerate(shards)],
-            [k if idx != 1 else fake_key for idx, k in enumerate(keys)],
-            route_id,
-        )
+        if not args.oracle_only:
+            # Unauthorized hop-2 replacement node
+            fake_shard = create_unauthorized_shard_like(shards[1], seed=seed + 9999)
+            fake_key = generate_key(seed=seed + 9999)
+            rep_nodes = list(nodes)
+            rep_nodes[1] = AuthenticatedNode(
+                index=nodes[1].index,
+                device_id="dev_attacker_fake",
+                key=fake_key,
+                model_shard=fake_shard,
+                route_id=route_id,
+                quantization=QUANT,
+            )
+            rep_cra_nodes = create_cra_node_chain(
+                [s if idx != 1 else fake_shard for idx, s in enumerate(shards)],
+                [k if idx != 1 else fake_key for idx, k in enumerate(keys)],
+                route_id,
+            )
 
-        # Identity chain for isolating z_i against logical-order re-signing
-        id_route = f"route_xzz_id_{N_DEPTH}"
-        id_shards = [nn.Identity().to(device).eval() for _ in range(N_DEPTH)]
-        id_nodes = create_node_chain(id_shards, keys, id_route, quantization=QUANT)
-        id_registry = build_registry(id_nodes)
-        id_cra_nodes = create_cra_node_chain(id_shards, keys, id_route)
-        id_cra_registry = build_cra_registry(id_cra_nodes)
+            # Identity chain for isolating z_i against logical-order re-signing
+            id_route = f"route_xzz_id_{N_DEPTH}"
+            id_shards = [nn.Identity().to(device).eval() for _ in range(N_DEPTH)]
+            id_nodes = create_node_chain(id_shards, keys, id_route, quantization=QUANT)
+            id_registry = build_registry(id_nodes)
+            id_cra_nodes = create_cra_node_chain(id_shards, keys, id_route)
+            id_cra_registry = build_cra_registry(id_cra_nodes)
 
         inputs = build_random_vector_inputs(NUM_SAMPLES, INPUT_DIM, seed, device=device)
 
         for idx, x in enumerate(inputs):
             alt_x = inputs[(idx + 1) % NUM_SAMPLES]
             session = create_session(route_id, "xzz-bc-v1", x)
-            id_session = create_session(id_route, "xzz-bc-id-v1", x)
 
             # Reference honest output & terminal MAC (for Baseline B)
             y_ref = run_full_proxy_mlp(shards, x)
             mac_ref = compute_end_mac(keys[-1], session.sid, y_ref, enc_mode=QUANT)
+
+            evaluate_oracle(counts, shards, keys, route_id, seed, session, x, y_ref, mac_ref,
+                            registry, cra_registry)
+            if args.oracle_only:
+                continue
+            id_session = create_session(id_route, "xzz-bc-id-v1", x)
 
             # --- 1. Benign ---
             b_spac = run_authenticated_inference(nodes, x, session)
@@ -288,38 +358,6 @@ def main():
             counts[("SPAC", "benign")]["acc"] += int(verify_proof(b_spac, registry, session, x).accepted)
             for s in schemes:
                 counts[(s, "benign")]["n"] += 1
-
-            # --- 2. Oracle full-model proxy (exact y, holds terminal key only) ---
-            mac_proxy = compute_end_mac(keys[-1], session.sid, y_ref, enc_mode=QUANT)
-            # For multi-hop schemes, single machine only holds terminal key K_N, so hop 1..N-1 fail HMAC/ID
-            fake_prefix_nodes = create_node_chain(
-                [nn.Identity().to(device).eval() for _ in range(N_DEPTH - 1)] + [shards[-1]],
-                [generate_key(seed=seed + 5000 + j) for j in range(N_DEPTH - 1)] + [keys[-1]],
-                route_id,
-                quantization=QUANT,
-            )
-            fake_prefix_cra = create_cra_node_chain(
-                [nn.Identity().to(device).eval() for _ in range(N_DEPTH - 1)] + [shards[-1]],
-                [generate_key(seed=seed + 5000 + j) for j in range(N_DEPTH - 1)] + [keys[-1]],
-                route_id,
-            )
-            try:
-                p_spac = run_authenticated_inference(fake_prefix_nodes, x, session)
-                p_woz = run_inference_wo_chain_state(fake_prefix_nodes, x, session)
-                p_cra = run_aia_cra(fake_prefix_cra, session, x, x, target_hop=N_DEPTH + 1)
-                c1_ok = verify_proof_wo_chain_state(p_woz, registry, session, x).accepted
-                c2_ok = verify_pure_independent_per_hop(p_woz, registry, session, x).accepted
-                e_ok = verify_cra_proof(p_cra, cra_registry, session).accepted
-                sp_ok = verify_proof(p_spac, registry, session, x).accepted
-            except RuntimeError:
-                c1_ok = c2_ok = e_ok = sp_ok = False
-            counts[("Baseline_B", "proxy_oracle_same_y_terminal_key")]["acc"] += int(verify_baseline_b(y_ref, mac_proxy, y_ref, mac_ref, enc_mode=QUANT))
-            counts[("Baseline_C1_no_z_with_uv", "proxy_oracle_same_y_terminal_key")]["acc"] += int(c1_ok)
-            counts[("Baseline_C2_no_z_no_uv", "proxy_oracle_same_y_terminal_key")]["acc"] += int(c2_ok)
-            counts[("Baseline_E_CRA", "proxy_oracle_same_y_terminal_key")]["acc"] += int(e_ok)
-            counts[("SPAC", "proxy_oracle_same_y_terminal_key")]["acc"] += int(sp_ok)
-            for s in schemes:
-                counts[(s, "proxy_oracle_same_y_terminal_key")]["n"] += 1
 
             # --- 3. Replace node (hop 2 unkeyed unauthorized replacement) ---
             r_spac = run_authenticated_inference(rep_nodes, x, session)
@@ -394,31 +432,35 @@ def main():
                 for s in schemes:
                     counts[(s, "aia_hop2_s02")]["n"] += 1
 
-    out_dir = REPO_ROOT / "results" / "rq2_binding_collusion"
+    out_dir = args.output_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for a in attacks:
         for s in schemes:
             acc = counts[(s, a)]["acc"]
             n = counts[(s, a)]["n"]
-            rate = acc / n if n else 0.0
+            rate = acc / n if n else None
             ub = clopper_pearson_upper_95(n) if (acc == 0 and n > 0) else None
             rows.append({
                 "attack": a,
                 "scheme": s,
                 "accepted": acc,
                 "n": n,
-                "rate": round(rate, 6),
+                "rate": round(rate, 6) if rate is not None else None,
                 "ub95_if_zero": round(ub, 6) if ub is not None else "",
             })
+            if a == ORACLE:
+                for field in ("attempted", "constructed", "submitted", "rejected", "exceptions", "output_mismatch"):
+                    rows[-1][field] = counts[s, a][field]
 
-    csv_path = out_dir / "baseline_c_mlp_n5.csv"
+    stem = "oracle_mlp_n5" if args.oracle_only else "baseline_c_mlp_n5_recheck"
+    csv_path = out_dir / (stem + ".csv")
     with csv_path.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["attack", "scheme", "accepted", "n", "rate", "ub95_if_zero"])
+        w = csv.DictWriter(f, fieldnames=list(next(r for r in rows if r["attack"] == ORACLE)))
         w.writeheader()
         w.writerows(rows)
 
-    json_path = out_dir / "baseline_c_mlp_n5.json"
+    json_path = out_dir / (stem + ".json")
     json_path.write_text(json.dumps({"seeds": SEEDS, "N": N_DEPTH, "num_samples_per_seed": NUM_SAMPLES, "rows": rows}, indent=2), encoding="utf-8")
 
     print("\n=== RESULTS (MLP N=5, 5 seeds x 64 = 320) ===")
@@ -426,8 +468,13 @@ def main():
         print(f"\n[{a}]")
         for s in schemes:
             c = counts[(s, a)]
+            if not c["n"]:
+                print(f"  {s}: no valid observations")
+                continue
             print("  %-28s: %3d/%3d (%.4f)" % (s, c["acc"], c["n"], c["acc"]/max(c["n"], 1)))
     print("\nSaved:", csv_path)
+    if any(c["n"] != len(SEEDS) * NUM_SAMPLES for c in counts.values()):
+        raise SystemExit("Incomplete cells: inspect exceptions and output mismatches")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,4 @@
-"""Experiment 3 stress test v2: bounded perturbation matching Theorem 2's assumption.
-
-Uses clipped noise: |perturbation| <= epsilon deterministically,
-so the Theorem 2 precondition is strictly satisfied.
-"""
+"""Output QMatch under bounded noise. Only a shared, fixed grid supports Eq. (3)."""
 
 from __future__ import annotations
 
@@ -34,7 +30,6 @@ from src.models.transformer import create_transformer_shards
 from src.protocol.encoding import encode_activation, QuantizationConfig
 from src.protocol.chain import run_plain_inference
 from src.protocol.node import create_node_chain, build_registry
-from src.protocol.session import create_session
 from src.utils.artifacts import append_manifest, write_versioned_csv, write_versioned_json
 
 MODEL_ORDER = ("mlp", "resnet", "transformer")
@@ -99,10 +94,7 @@ def _make_input(model_type: str, generator: torch.Generator, device: torch.devic
 
 
 def _bounded_perturbation(tensor: torch.Tensor, epsilon: float) -> torch.Tensor:
-    """Add clipped uniform noise: |delta| <= epsilon deterministically.
-    
-    This strictly satisfies Theorem 2's precondition: |error_j| <= epsilon for all j.
-    """
+    """Add uniform noise in [-epsilon, epsilon]."""
     noise = torch.empty_like(tensor).uniform_(-epsilon, epsilon)
     return tensor + noise
 
@@ -121,24 +113,19 @@ def _quantize_with_config(tensor: torch.Tensor, config: QuantizationConfig) -> b
     return encode_activation(tensor, mode=config.mode)
 
 
-def _cell_width_for_config(tensor: torch.Tensor, config: QuantizationConfig) -> float:
-    arr = tensor.detach().cpu().numpy().astype(np.float32)
-    if arr.size == 0:
-        return 1.0
-    max_abs = float(np.max(np.abs(arr))) if arr.size else 0.0
-    scale = config.scale if config.scale is not None else (max_abs / ((2 ** (config.num_bits - 1)) - 1) if max_abs > 0 else 1.0)
-    return 2.0 * scale
+def fixed_grid_reference(coordinates: int, epsilon: float, scale: float | None) -> float | None:
+    """Eq. (3) applies only to a common grid and a sub-half-step budget."""
+    if coordinates <= 0 or epsilon < 0 or (scale is not None and scale <= 0):
+        raise ValueError("Invalid coordinates, noise budget or step")
+    if scale is None or 2 * epsilon >= scale:
+        return None
+    return (1.0 - 2.0 * epsilon / scale) ** coordinates
 
 
-def _theory_bound_stress(reference_output: torch.Tensor, epsilon: float, config: QuantizationConfig) -> float:
-    if epsilon <= 0.0:
-        return 1.0
-    delta = _cell_width_for_config(reference_output, config)
-    if delta <= 0.0:
-        return 0.0
-    hazard = min(1.0, (2.0 * epsilon) / delta)
-    M = reference_output.numel()
-    return max(0.0, (1.0 - hazard) ** M)
+def _theory_bound_stress(reference_output: torch.Tensor, epsilon: float, config: QuantizationConfig) -> float | None:
+    if config.mode != "int8" or config.granularity != "per_tensor":
+        return None
+    return fixed_grid_reference(reference_output.numel(), epsilon, config.scale)
 
 
 def _run_single_stress_config(
@@ -156,7 +143,6 @@ def _run_single_stress_config(
     quant_config = QuantizationConfig(**config_kwargs)
 
     route_id = f"route_stress2_{model_type}_{num_shards}_{config_label}"
-    model_version = f"stress2-{model_type}-v1"
 
     shards = _build_shards(model_type, num_shards, base_seed + seed_offset, device)
     keys = [generate_key(seed=base_seed + seed_offset + idx) for idx in range(1, num_shards + 1)]
@@ -167,11 +153,9 @@ def _run_single_stress_config(
     for epsilon in epsilon_values:
         qmatch_count = 0
         bound_values: list[float] = []
-        violation_count = 0
 
         for _ in range(num_samples):
             x_input = _make_input(model_type, generator, device)
-            session = create_session(route_id, model_version, x_input)
             reference_output = run_plain_inference(nodes, x_input)
 
             if epsilon > 0.0:
@@ -186,15 +170,11 @@ def _run_single_stress_config(
                 qmatch_count += 1
 
             bound = _theory_bound_stress(reference_output, epsilon, quant_config)
-            bound_values.append(bound)
-
-            qm_float = 1.0 if qmatch else 0.0
-            if qm_float < bound - 0.001:
-                violation_count += 1
+            if bound is not None:
+                bound_values.append(bound)
 
         qmatch_rate = qmatch_count / num_samples
-        bound_mean = statistics.fmean(bound_values) if bound_values else 0.0
-        delta_qmatch = qmatch_rate - bound_mean
+        reference = statistics.fmean(bound_values) if len(bound_values) == num_samples else None
 
         rows.append({
             "model": model_type,
@@ -205,14 +185,13 @@ def _run_single_stress_config(
             "epsilon": f"{epsilon:.6f}",
             "perturbation": "uniform_bounded",
             "QMatch": f"{qmatch_rate:.6f}",
-            "Bound_theory": f"{bound_mean:.6f}",
-            "delta_QMatch": f"{delta_qmatch:.6f}",
-            "violations": str(violation_count),
+            "fixed_step": str(quant_config.scale) if quant_config.scale is not None else "",
+            "coordinates": str(reference_output.numel()),
+            "num_samples": str(num_samples),
+            "Bound_theory": "" if reference is None else f"{reference:.6f}",
+            "delta_QMatch": "" if reference is None else f"{qmatch_rate - reference:.6f}",
         })
-        print(
-            f"    eps={epsilon:.4f}: QMatch={qmatch_rate:.4f}, "
-            f"Bound={bound_mean:.6f}, delta={delta_qmatch:.6f}, violations={violation_count}"
-        )
+        print(f"    eps={epsilon:.4f}: QMatch={qmatch_rate:.4f}, reference={reference}")
 
     return rows
 
@@ -222,12 +201,14 @@ def run_exp3_stress_v2(
     num_samples: int = EXP_NUM_SAMPLES,
     device_arg: str = "auto",
 ) -> list[dict[str, str]]:
+    if num_samples <= 0:
+        raise ValueError("num_samples must be positive")
     device = _resolve_device(device_arg)
     all_rows: list[dict[str, str]] = []
     epsilon_values = [0.0, 0.001, 0.005, 0.01, 0.05, 0.1, 0.2, 0.5]
 
     print("=" * 72)
-    print("Experiment 3 Stress Test v2: Bounded Perturbation (Theorem 2 compliant)")
+    print("Experiment 3 Stress Test v2: Bounded Perturbation")
     print("=" * 72)
     print(f"Device: {device}, perturbation: uniform in [-eps, +eps]")
 
@@ -244,7 +225,7 @@ def run_exp3_stress_v2(
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     fieldnames = [
         "model", "N", "stress_config", "num_bits", "granularity",
-        "epsilon", "perturbation", "QMatch", "Bound_theory", "delta_QMatch", "violations",
+        "epsilon", "perturbation", "QMatch", "fixed_step", "coordinates", "num_samples", "Bound_theory", "delta_QMatch",
     ]
     versioned, latest = write_versioned_csv(
         Path("results") / "exp3_stress_bounded.csv",
@@ -258,7 +239,7 @@ def run_exp3_stress_v2(
             "milestone": "M2_stress_v2",
             "experiment": "exp3_stress_bounded",
             "perturbation": "uniform_bounded",
-            "note": "Uses clipped uniform noise: |delta| <= epsilon, strictly matching Theorem 2 precondition",
+            "note": "Empty references denote adaptive grids or budgets at least half a step.",
             "seed": base_seed,
             "num_samples": num_samples,
             "device": str(device),
@@ -270,7 +251,7 @@ def run_exp3_stress_v2(
     manifest_ts = datetime.now().strftime("%Y-%m-%d %H:%M")
     append_manifest([
         (manifest_ts, "/experiment-bridge", versioned.as_posix(), "results",
-         "M2 exp3 stress test v2: bounded perturbation, Theorem 2 compliant"),
+         "M2 exp3 stress test v2: bounded perturbation, fixed-grid reference only"),
         (manifest_ts, "/experiment-bridge", latest.as_posix(), "results", "latest copy"),
         (manifest_ts, "/experiment-bridge", bundle_versioned.as_posix(), "results", "M2 exp3 stress bounded bundle"),
         (manifest_ts, "/experiment-bridge", bundle_latest.as_posix(), "results", "latest copy"),

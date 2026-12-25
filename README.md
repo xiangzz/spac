@@ -1,6 +1,8 @@
 # SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains
 
-**简体中文** | [English](README.en.md) · [技术展示](https://xiangzz.github.io/spac/) · [复现指南](REPRODUCIBILITY.md) · [固定版本 tnsm-p0-20261225](https://github.com/xiangzz/spac/tree/tnsm-p0-20261225)
+**简体中文** | [English](README.en.md) · [技术展示](https://xiangzz.github.io/spac/) · [复现指南](REPRODUCIBILITY.md) · [固定版本 tnsm-p1-20261225](https://github.com/xiangzz/spac/tree/tnsm-p1-20261225)
+
+[审稿修订与复算](REPRODUCIBILITY.md#review-corrections)涵盖表 13 单行复测、注入接受率、表 12 局部诊断和式（3）固定网格参考值。
 
 SPAC 让服务编排器根据一次请求的记录核对设备身份、注册分片声明、参与顺序和相邻激活摘要。验证者无需重跑推理。声明绑定只能核对登记信息。被控节点的计算正确性、运行时模型完整性、密钥侧信道和验证者失陷需要另行处理。
 

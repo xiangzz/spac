@@ -1,15 +1,35 @@
 # SPAC reproduction guide
 
-**Release [tnsm-p0-20261225](https://github.com/xiangzz/spac/tree/tnsm-p0-20261225)** · [Project site](https://xiangzz.github.io/spac/) · [中文](README.md) · [English](README.en.md)
+**Revised release [tnsm-p1-20261225](https://github.com/xiangzz/spac/tree/tnsm-p1-20261225)** · [Project site](https://xiangzz.github.io/spac/) · [中文](README.md) · [English](README.en.md)
 
-The tag freezes the plotted data, numerical replications, project page and scripts together. The first workflow only reads the published evidence. The following workflows generate new measurements.
+Use the revised tag for the corrected oracle row, diagnostic labels and Figure 5. The [original archive](https://github.com/xiangzz/spac/tree/tnsm-p0-20261225) remains available for comparison.
+
+```bash
+git clone --branch tnsm-p1-20261225 --depth 1 https://github.com/xiangzz/spac.git
+cd spac
+python -m pip install -r requirements.txt
+```
+
+## Review corrections
+
+Run these commands from this checkout to reproduce the single corrected row and export the derived tables. The first command writes to a separate directory. The second reads the original QMatch and prediction observations without retraining or resampling.
+
+```bash
+python experiments/supplementary/run_baseline_c_eval.py --oracle-only --output-dir refine-logs/oracle-review
+python scripts/check_review_metrics.py --export
+```
+
+- **Table 13.** Use [the rerun](results/rq2_binding_collusion/recheck/oracle_mlp_n5.csv) for the same-output row only. The old identity prefix delivered 64 features to a 128-feature head. Four historical verdicts per input were missing. The rerun uses the reference MLP for every scheme and registered keys only at the terminal position. It checks exact tensor equality before submitting each proof independently. Only completed verifier calls count toward n. Missing verdicts have no rate or confidence limit. The injection row of this separate five-hop table filters for L2 output shift above 1e-6 before verification.
+- **Figure 5a and Table 4.** The original fields ending in `_air_mean` are verifier acceptance fractions. Output shifts are separate averages. The 22 cells all use the same honest-neighbor setting. The MLP has N=3, hop 2, strengths 0.05, 0.10, 0.20, 0.50. Each image model has N=5, hops 2–4 and the first three strengths. The seeded CIFAR sampler selects 313 distinct indices across 320 draws, reused across settings.
+- **Tables 6 and 9.** Historical FRR counts a rejection or a code mismatch. All relevant QMatch values equal one, so the archived zeros coincide with verifier rejection. Table 9 independently records acceptance. Current runners count rejection alone. The primary implementation takes the first digest from the ticket and checks the controller input and live expiry. The paired CPU implementation hashes received FP32 bytes and checks the delivered payload with fixed genesis and a preset expiry, without a clock check.
+- **Table 12.** [Local observations](results/rq3_encoding_contract/boundary_observations.csv) are a projection of the five historical CPU bundles identified by filenames and SHA-256. The [per-seed groups](results/rq3_encoding_contract/boundary_groups.csv) reproduce empirical quantiles using the stored distances. The historical FRR field means local code mismatch over four sparse random draws. The historical FAR field counts unchanged codes with relative drift at least 5% on the separate unmasked branch. Neither calls a verifier. Small last-decimal differences arise from archived per-seed rounding.
+- **Equation (3).** [Fixed-grid comparison](results/rq3_encoding_contract/fixed_grid_reference.csv) replaces the historical theoretical columns. Keep only fixed INT8 step 0.5 and epsilon below 0.25, using ten output coordinates and 64 observations per row. All 63 eligible rows meet the heuristic, including 54 with positive epsilon. Dynamic grids and ineligible budgets have no reported reference.
+- **Table 8.** [Per-class changes](results/rq3_encoding_contract/w1_transitions.csv) compare Plain and S/W1 for the 1,000-image ResNet cohort, both 10,000-image ViT cohorts and the separate 10,000-image C5 ResNet cohort. Label changes include terminal quantization. Tensor bytes exclude proof, framing and network costs. Three-host measurements used FP32 transport only.
+
 
 ## 1. Check the release and regenerate Figures 4–8
 
 ```bash
-git clone --branch tnsm-p0-20261225 --depth 1 https://github.com/xiangzz/spac.git
-cd spac
-python -m pip install -r requirements.txt
 python -m pytest -q
 python scripts/reproduce_all_figures.py --sync-site
 ```
@@ -118,7 +138,7 @@ The main implementation under `src/` uses recursive state. The studies under `sp
 | Fig. 4c and Table 3 supplements | Seeded ViT with real CIFAR-10 images, 28 cells at N=5, 5 × 64 each. Separate topology spot checks | [ViT sweep](results/rq1_path_compliance/exp1_vit_cifar10_full_raw.csv), `multiseed_exp1_vit_summary.csv`, `multiseed_exp2_spotcheck_summary.csv`, `multiseed_exp2_vit_summary.csv` |
 | Fig. 5a and Table 4 | Recursive. MLP, N=3, 4 cells. ResNet and ViT on real images with seeded models, N=5, 9 cells each. All cells 5 × 64 | [MLP and ResNet](results/rq2_binding_collusion/multiseed_exp5_resnet320_summary.csv) · [ViT](results/rq2_binding_collusion/multiseed_exp5_vit320_summary.csv). The older `multiseed_exp5_summary.csv` has 16 ResNet examples per seed and is excluded |
 | Fig. 5b | 5,184 submissions reusing eight class-0 inputs. Local, F2 and S pooled by clause. The order comparison combines F2 and S in 0/384 | [Clause grid](results/rq2_binding_collusion/clause_grid_b5_r2/) · `B5_R2.md` and `b5_r2_results.json` |
-| Table 5, collusion, Table 13 | Ablations, 324 groups on MLP, ResNet and sequence Transformer, intermediate baselines | [RQ2](results/rq2_binding_collusion/) · `multiseed_exp6_official_summary.csv`, `multiseed_exp7_kcollusion_patterns_summary.csv`, `baseline_c_mlp_n5.csv` |
+| Table 5, collusion, Table 13 | Ablations, 324 groups on MLP, ResNet and sequence Transformer, intermediate baselines | [RQ2](results/rq2_binding_collusion/) · `multiseed_exp6_official_summary.csv`, `multiseed_exp7_kcollusion_patterns_summary.csv`, `baseline_c_mlp_n5.csv` except the oracle row, replaced by [the rerun](results/rq2_binding_collusion/recheck/oracle_mlp_n5.csv) |
 | Fig. 6a,b | Original F2 and replicated S independent forward passes (C7), archived F2 float measurements (C6) | [RQ3](results/rq3_encoding_contract/) · `mixed_stack_b3_c7/`, `replication_20261225/s/b3_c7.json`, `within_cell_b3_c6/` |
 | Table 6, Tables 11–12 | Shared CPU numerical grid, local drift and near-boundary diagnostics | [RQ3](results/rq3_encoding_contract/) · `multiseed_exp3_official_summary.csv`, `multiseed_exp3_official_theory_summary.csv`, `exp3_stress_bounded.csv`, `multiseed_exp3_same_bin_summary.csv`, `multiseed_exp3_near_boundary_summary.csv` |
 | Fig. 7 and Table 7 | Current primary recursive implementation with INT8 digests. Seeded models, synthetic inputs, batch one. Separate proof generation and verification | [Paired runs](results/rq4_overhead_ops/generation_20261225/requests.csv) · [Seed means](results/rq4_overhead_ops/generation_20261225/by_seed.csv) · [Timing and sizes](results/rq4_overhead_ops/generation_20261225/summary.csv) |
@@ -143,4 +163,4 @@ Five-seed runs use 42, 52, 62, 72 and 82. The original three-host timing interva
 
 ### Fresh runs and historical runners
 
-Most legacy runners write flat files under `results/`. The two runners in `experiments/supplementary/` that produce the ViT proxy sweep and intermediate-baseline table write directly into RQ archives. Use a disposable checkout for these scripts. The reference-based proxy and topology grids predate the proof-verification API. Their original source files `exp1_strengthened_proxy.py` and `exp2_topology_executable.py` are historical records. The active `experiments/exp_multiseed_summary.py` reaggregates those archived rows, then runs fresh numerical and timing experiments. Use `scripts/measure_generation.py` for the current Table 7 with its balanced order, fixed CPU configuration and Student t intervals. The numerical stability table uses `experiments/exp3_multiseed.py` with 64 samples per seed on CPU. For the published injection grids the MLP and ResNet sample counts in `experiments/exp5_multiseed.py` are both 64 per seed and the ViT count in `experiments/exp5_vit_multiseed.py` is 64. Several legacy defaults are smaller. Historical script outputs and frozen observations remain distinct from the clean numerical reruns in this release.
+Most legacy runners write flat files under `results/`. The supplementary ViT proxy sweep writes into the RQ archive. Use a disposable checkout for that script. The intermediate-baseline runner defaults to `refine-logs/baseline-recheck/`. The reference-based proxy and topology grids predate the proof-verification API. Their original source files `exp1_strengthened_proxy.py` and `exp2_topology_executable.py` are historical records. The active `experiments/exp_multiseed_summary.py` reaggregates those archived rows, then runs fresh numerical and timing experiments. Use `scripts/measure_generation.py` for the current Table 7 with its balanced order, fixed CPU configuration and Student t intervals. The numerical stability table uses `experiments/exp3_multiseed.py` with 64 samples per seed on CPU. For the published injection grids the MLP and ResNet sample counts in `experiments/exp5_multiseed.py` are both 64 per seed and the ViT count in `experiments/exp5_vit_multiseed.py` is 64. Several legacy defaults are smaller. Historical script outputs and frozen observations remain distinct from the clean numerical reruns in this release.

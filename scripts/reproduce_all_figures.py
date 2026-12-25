@@ -187,7 +187,7 @@ def figure_continuity() -> dict[str, object]:
                  color=C_BLUE, bbox=wb)
     ax1.set_xticks(list(x))
     ax1.set_xticklabels(models, fontsize=8)
-    ax1.set_ylabel("Injection acceptance (AIR)", labelpad=3)
+    ax1.set_ylabel("Verifier acceptance rate", labelpad=3)
     ax1.set_ylim(0, 1.42)
     ax1.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
     ax1.set_title("(a) Activation injection: CRA vs. SPAC", pad=6)

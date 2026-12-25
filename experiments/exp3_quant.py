@@ -238,7 +238,7 @@ def _run_single_config(
         qmatch = encode_activation(proof.output, mode=encoding) == encode_activation(reference_output, mode=encoding)
         if qmatch:
             qmatch_count += 1
-        if not (verification.accepted and qmatch):
+        if not verification.accepted:
             reject_count += 1
 
         bound_values.append(_theory_bound(reference_output, proof.output, encoding))

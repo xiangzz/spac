@@ -1,6 +1,8 @@
 # SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains
 
-[简体中文](README.md) | **English** · [Project site](https://xiangzz.github.io/spac/) · [Reproduction guide](REPRODUCIBILITY.md) · [Version tnsm-p0-20261225](https://github.com/xiangzz/spac/tree/tnsm-p0-20261225)
+[简体中文](README.md) | **English** · [Project site](https://xiangzz.github.io/spac/) · [Reproduction guide](REPRODUCIBILITY.md) · [Version tnsm-p1-20261225](https://github.com/xiangzz/spac/tree/tnsm-p1-20261225)
+
+[Review corrections](REPRODUCIBILITY.md#review-corrections) cover the single-row Table 13 rerun, injection acceptance, local diagnostics and fixed-grid reference.
 
 SPAC lets an orchestrator audit a request using an ordered proof of device identities, registered shard claims and adjacent activation digests. Verification needs no replay of inference. The baseline authenticates claims. Computation by compromised workers, runtime integrity, key side channels and verifier compromise require separate safeguards.
 

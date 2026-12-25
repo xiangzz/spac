@@ -1,0 +1,6 @@
+attack,scheme,accepted,n,rate,ub95_if_zero,attempted,constructed,submitted,rejected,exceptions,output_mismatch
+proxy_oracle_same_y_terminal_key,Baseline_B,320,320,1.0,,320,320,320,0,0,0
+proxy_oracle_same_y_terminal_key,Baseline_C1_no_z_with_uv,0,320,0.0,0.009318,320,320,320,320,0,0
+proxy_oracle_same_y_terminal_key,Baseline_C2_no_z_no_uv,0,320,0.0,0.009318,320,320,320,320,0,0
+proxy_oracle_same_y_terminal_key,Baseline_E_CRA,0,320,0.0,0.009318,320,320,320,320,0,0
+proxy_oracle_same_y_terminal_key,SPAC,0,320,0.0,0.009318,320,320,320,320,0,0

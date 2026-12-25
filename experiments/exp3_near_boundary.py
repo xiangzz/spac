@@ -1,4 +1,4 @@
-"""Experiment 3 supplement: near-boundary FRR/FAR trade-off analysis."""
+"""Experiment 3 supplement: local boundary diagnostics without protocol verification."""
 
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ def _active_boundary_profile(
     return mask, float(selected.mean().item()), float(selected.max().item())
 
 
-def _sample_local_honest_rejection_rate(
+def _sample_local_mismatch_rate(
     reference_activation: torch.Tensor,
     constraint,
     epsilon_tensor: torch.Tensor,
@@ -105,13 +105,13 @@ def _sample_local_honest_rejection_rate(
     if bool(torch.all(epsilon_tensor <= 0.0)) or bool(torch.all(active_mask <= 0.0)):
         return 0.0
 
-    reject_count = 0
+    mismatch_count = 0
     for _ in range(max(trials, 1)):
         noise = (torch.rand_like(reference_activation) * 2.0 - 1.0) * epsilon_tensor * active_mask
         perturbed = reference_activation + noise
         if not constraint.preserves_encoding(perturbed):
-            reject_count += 1
-    return reject_count / max(trials, 1)
+            mismatch_count += 1
+    return mismatch_count / max(trials, 1)
 
 
 def _summarize_group(
@@ -139,8 +139,8 @@ def _summarize_group(
             "budget_factor": round(budget_factor, 6),
             "honest_active_frac": round(honest_active_frac, 6),
             "relative_drift_threshold": round(relative_drift_threshold, 6),
-            "FRR": 0.0,
-            "FAR": 0.0,
+            "local_mismatch_rate": None,
+            "preserved_drift_rate": None,
             "label_flip_rate": 0.0,
             "mean_attack_relative_drift": 0.0,
             "max_attack_drift_linf": 0.0,
@@ -158,8 +158,8 @@ def _summarize_group(
         "budget_factor": round(budget_factor, 6),
         "honest_active_frac": round(honest_active_frac, 6),
         "relative_drift_threshold": round(relative_drift_threshold, 6),
-        "FRR": round(statistics.fmean(float(row["honest_frr"]) for row in rows), 6),
-        "FAR": round(statistics.fmean(float(row["attack_success"]) for row in rows), 6),
+        "local_mismatch_rate": round(statistics.fmean(float(row["local_mismatch_rate"]) for row in rows), 6),
+        "preserved_drift_rate": round(statistics.fmean(float(row["preserved_drift_event"]) for row in rows), 6),
         "label_flip_rate": round(statistics.fmean(float(row["label_flip"]) for row in rows), 6),
         "mean_attack_relative_drift": round(statistics.fmean(float(row["attack_relative_drift"]) for row in rows), 6),
         "max_attack_drift_linf": round(max(float(row["attack_drift_linf"]) for row in rows), 6),
@@ -179,8 +179,8 @@ def run_exp3_near_boundary(
     target_hop: int = 0,
     budget_factor: float = 0.25,
     honest_active_frac: float = 0.001,
-    near_threshold: float = 0.10,
-    far_threshold: float = 0.40,
+    near_threshold: float = 0.33,
+    far_threshold: float = 0.67,
     honest_trials: int = 4,
     attack_steps: int = 24,
     attack_restarts: int = 4,
@@ -232,11 +232,11 @@ def run_exp3_near_boundary(
                     steps=attack_steps,
                 )
                 encoding_preserved = int(constraint.preserves_encoding(candidate))
-                attack_success = int(
+                preserved_drift_event = int(
                     encoding_preserved
                     and metrics.relative_drift >= relative_drift_threshold
                 )
-                honest_frr = _sample_local_honest_rejection_rate(
+                local_mismatch_rate = _sample_local_mismatch_rate(
                     reference_activation,
                     constraint,
                     epsilon_tensor,
@@ -254,9 +254,11 @@ def run_exp3_near_boundary(
                     "group": "all",
                     "epsilon": round(epsilon_mean, 8),
                     "honest_active_frac": round(honest_active_frac, 6),
-                    "honest_frr": round(honest_frr, 6),
+                    "active_coordinates": int(active_mask.sum().item()),
+                    "honest_trials": max(1, honest_trials),
+                    "local_mismatch_rate": round(local_mismatch_rate, 6),
                     "encoding_preserved": encoding_preserved,
-                    "attack_success": attack_success,
+                    "preserved_drift_event": preserved_drift_event,
                     "label_flip": int(encoding_preserved and metrics.label_flip),
                     "attack_drift_linf": round(metrics.output_drift_linf, 6),
                     "attack_relative_drift": round(metrics.relative_drift, 6),
@@ -275,6 +277,8 @@ def run_exp3_near_boundary(
                 near_cutoff = float(torch.quantile(active_distances, near_threshold).item())
                 far_cutoff = float(torch.quantile(active_distances, far_threshold).item())
                 for row in config_rows:
+                    row["near_cutoff"] = near_cutoff
+                    row["far_cutoff"] = far_cutoff
                     row["group"] = _group_name(float(row["active_distance_mean"]), near_cutoff, far_cutoff)
 
             for group in ("all", "near", "mid", "far"):
@@ -292,10 +296,13 @@ def run_exp3_near_boundary(
                     relative_drift_threshold=relative_drift_threshold,
                 )
                 summary_rows.append(summary_row)
+                if not grouped_rows:
+                    print(f"    group={group:>4} n=0 (no observations)")
+                    continue
                 print(
                     "    "
                     f"group={group:>4} n={summary_row['n_group']:>3} "
-                    f"FRR={summary_row['FRR']:.3f} FAR={summary_row['FAR']:.3f}"
+                    f"local_mismatch_rate={summary_row['local_mismatch_rate']:.3f} preserved_drift_rate={summary_row['preserved_drift_rate']:.3f}"
                 )
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

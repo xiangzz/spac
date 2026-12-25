@@ -1,0 +1,83 @@
+{
+  "seeds": [
+    42,
+    52,
+    62,
+    72,
+    82
+  ],
+  "N": 5,
+  "num_samples_per_seed": 64,
+  "rows": [
+    {
+      "attack": "proxy_oracle_same_y_terminal_key",
+      "scheme": "Baseline_B",
+      "accepted": 320,
+      "n": 320,
+      "rate": 1.0,
+      "ub95_if_zero": "",
+      "attempted": 320,
+      "constructed": 320,
+      "submitted": 320,
+      "rejected": 0,
+      "exceptions": 0,
+      "output_mismatch": 0
+    },
+    {
+      "attack": "proxy_oracle_same_y_terminal_key",
+      "scheme": "Baseline_C1_no_z_with_uv",
+      "accepted": 0,
+      "n": 320,
+      "rate": 0.0,
+      "ub95_if_zero": 0.009318,
+      "attempted": 320,
+      "constructed": 320,
+      "submitted": 320,
+      "rejected": 320,
+      "exceptions": 0,
+      "output_mismatch": 0
+    },
+    {
+      "attack": "proxy_oracle_same_y_terminal_key",
+      "scheme": "Baseline_C2_no_z_no_uv",
+      "accepted": 0,
+      "n": 320,
+      "rate": 0.0,
+      "ub95_if_zero": 0.009318,
+      "attempted": 320,
+      "constructed": 320,
+      "submitted": 320,
+      "rejected": 320,
+      "exceptions": 0,
+      "output_mismatch": 0
+    },
+    {
+      "attack": "proxy_oracle_same_y_terminal_key",
+      "scheme": "Baseline_E_CRA",
+      "accepted": 0,
+      "n": 320,
+      "rate": 0.0,
+      "ub95_if_zero": 0.009318,
+      "attempted": 320,
+      "constructed": 320,
+      "submitted": 320,
+      "rejected": 320,
+      "exceptions": 0,
+      "output_mismatch": 0
+    },
+    {
+      "attack": "proxy_oracle_same_y_terminal_key",
+      "scheme": "SPAC",
+      "accepted": 0,
+      "n": 320,
+      "rate": 0.0,
+      "ub95_if_zero": 0.009318,
+      "attempted": 320,
+      "constructed": 320,
+      "submitted": 320,
+      "rejected": 320,
+      "exceptions": 0,
+      "output_mismatch": 0
+    }
+  ]
+}
