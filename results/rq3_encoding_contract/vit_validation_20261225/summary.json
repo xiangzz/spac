@@ -1,0 +1,204 @@
+{
+  "generated_utc": "2026-12-25T05:30:52.685571+00:00",
+  "environment": {
+    "python": "3.12.7",
+    "os": "Windows",
+    "torch": "2.12.0+cpu",
+    "numpy": "2.0.2",
+    "threads": 2,
+    "device": "cpu",
+    "gpu": null,
+    "cuda": null,
+    "cudnn": null,
+    "cudnn_tf32": null,
+    "matmul_tf32": null,
+    "cudnn_deterministic": null,
+    "cudnn_benchmark": null
+  },
+  "checkpoint_sha256": "cc88c95373f82588fedc41b752b2b2321e84329d6d8ea0f4b520752544d76180",
+  "seed": 42,
+  "warmup_per_arm": 30,
+  "images": 10000,
+  "order": "Shuffled test indices, shuffled (depth, arm) order per image",
+  "scope": "One CPU request at a time, batch one, pre-registered routes. Total includes session, chain, verification and label readout. Tensor bytes exclude framing and proof.",
+  "depths": {
+    "3": {
+      "arms": {
+        "plain": {
+          "n": 10000,
+          "accepted": null,
+          "correct": 7966,
+          "changed_vs_plain": 0,
+          "tensor_bytes_input_intermediate_output": [
+            12288,
+            33280,
+            40
+          ],
+          "median_ms": {
+            "session": 0.0,
+            "chain": 2.8339,
+            "verify": 0.0,
+            "readout": 0.0335,
+            "total": 2.8688
+          },
+          "p95_total_ms": 4.9022,
+          "serial_per_second": 314.93
+        },
+        "s_W0": {
+          "n": 10000,
+          "accepted": 10000,
+          "correct": 7966,
+          "changed_vs_plain": 0,
+          "tensor_bytes_input_intermediate_output": [
+            12288,
+            33280,
+            40
+          ],
+          "median_ms": {
+            "session": 0.0389,
+            "chain": 3.0372,
+            "verify": 0.0486,
+            "readout": 0.0263,
+            "total": 3.15575
+          },
+          "p95_total_ms": 5.44074,
+          "serial_per_second": 285.969
+        },
+        "s_W1": {
+          "n": 10000,
+          "accepted": 10000,
+          "correct": 7963,
+          "changed_vs_plain": 100,
+          "tensor_bytes_input_intermediate_output": [
+            12288,
+            8320,
+            10
+          ],
+          "median_ms": {
+            "session": 0.0384,
+            "chain": 3.0819,
+            "verify": 0.0534,
+            "readout": 0.0253,
+            "total": 3.20545
+          },
+          "p95_total_ms": 5.47481,
+          "serial_per_second": 281.581
+        },
+        "s_W2": {
+          "n": 10000,
+          "accepted": 10000,
+          "correct": 7966,
+          "changed_vs_plain": 0,
+          "tensor_bytes_input_intermediate_output": [
+            12288,
+            33280,
+            40
+          ],
+          "median_ms": {
+            "session": 0.0385,
+            "chain": 3.14255,
+            "verify": 0.07775,
+            "readout": 0.0223,
+            "total": 3.2894
+          },
+          "p95_total_ms": 5.65249,
+          "serial_per_second": 274.199
+        }
+      },
+      "w1_changes": {
+        "correct_to_wrong": 39,
+        "wrong_to_correct": 36,
+        "wrong_to_other_wrong": 25
+      }
+    },
+    "5": {
+      "arms": {
+        "plain": {
+          "n": 10000,
+          "accepted": null,
+          "correct": 7966,
+          "changed_vs_plain": 0,
+          "tensor_bytes_input_intermediate_output": [
+            12288,
+            66560,
+            40
+          ],
+          "median_ms": {
+            "session": 0.0,
+            "chain": 2.9328,
+            "verify": 0.0,
+            "readout": 0.0243,
+            "total": 2.9581
+          },
+          "p95_total_ms": 5.07531,
+          "serial_per_second": 306.078
+        },
+        "s_W0": {
+          "n": 10000,
+          "accepted": 10000,
+          "correct": 7966,
+          "changed_vs_plain": 0,
+          "tensor_bytes_input_intermediate_output": [
+            12288,
+            66560,
+            40
+          ],
+          "median_ms": {
+            "session": 0.0387,
+            "chain": 3.2541,
+            "verify": 0.0546,
+            "readout": 0.0234,
+            "total": 3.3757
+          },
+          "p95_total_ms": 5.778815,
+          "serial_per_second": 268.074
+        },
+        "s_W1": {
+          "n": 10000,
+          "accepted": 10000,
+          "correct": 7958,
+          "changed_vs_plain": 150,
+          "tensor_bytes_input_intermediate_output": [
+            12288,
+            16640,
+            10
+          ],
+          "median_ms": {
+            "session": 0.0386,
+            "chain": 3.3315,
+            "verify": 0.0603,
+            "readout": 0.023,
+            "total": 3.4587
+          },
+          "p95_total_ms": 5.896415,
+          "serial_per_second": 261.847
+        },
+        "s_W2": {
+          "n": 10000,
+          "accepted": 10000,
+          "correct": 7966,
+          "changed_vs_plain": 0,
+          "tensor_bytes_input_intermediate_output": [
+            12288,
+            66560,
+            40
+          ],
+          "median_ms": {
+            "session": 0.0388,
+            "chain": 3.4425,
+            "verify": 0.079,
+            "readout": 0.0212,
+            "total": 3.58865
+          },
+          "p95_total_ms": 6.17112,
+          "serial_per_second": 252.395
+        }
+      },
+      "w1_changes": {
+        "correct_to_wrong": 57,
+        "wrong_to_correct": 49,
+        "wrong_to_other_wrong": 44
+      }
+    }
+  }
+}

@@ -71,6 +71,29 @@ The [seven-arm CPU study](results/rq4_overhead_ops/paired_contracts_20261225/) u
 
 The two intermediate tensors occupy 40,960 B for FP32 and 10,240 B for W1. The FP32 input is 12,288 B and the output is 40 B for FP32 or 10 B for W1. These numbers exclude proofs and framing. W1 changes 9/1,000 labels relative to Plain. Each of the six authenticated arms accepts 1,000/1,000.
 
+### Validation-selected ViT at two depths (Table 8)
+
+This study uses **a separate trained ViT**, distinct from the seeded proxy, injection and timing workloads. Its architecture has 4×4 patches, width 64, six blocks and four heads. The [evaluation design](https://github.com/xiangzz/spac/commit/2666e1c84483d06d237c2864a2a498cfdd7d72c9) and [weights and calibration](https://github.com/xiangzz/spac/commit/5e165f419aeb09758648a5ba57c4772a7ed4c65b) were committed before test evaluation. The older ViT checkpoint is unused here.
+
+To evaluate the released selection, use the CPU environment and local CIFAR-10 files.
+
+```bash
+python scripts/evaluate_validation_vit.py --out refine-logs/vit-eval
+```
+
+To train another selection, run the two stages separately in new output directories. Run the first command with the CUDA interpreter and the second with the CPU interpreter.
+
+```bash
+python scripts/train_validation_vit.py --device cuda:0 --out refine-logs/vit-selection
+python scripts/evaluate_validation_vit.py --selection refine-logs/vit-selection --out refine-logs/vit-new
+```
+
+Seed 42 draws a stratified validation subset of 500 images per class from the official training split. The remaining 45,000 images train the model for 50 epochs. The first highest validation count is 3,990/5,000 at epoch 45. The [selection record](results/rq3_encoding_contract/vit_validation_20261225/selection.json) includes the complete validation history, the SHA-256 of the checkpoint and hashes of the sorted fit, validation and calibration indices (little-endian int32). The first 1,024 fit indices in dataset order set per-edge steps on CPU before testing. The calibration inputs are unaugmented. Retraining may differ across numerical environments. The released [state dictionary](results/rq3_encoding_contract/vit_validation_20261225/vit_validation.pt) fixes the model for the reported comparison.
+
+On each of 10,000 CIFAR-10 test images, we shuffle eight cases, the product of chain lengths 3 and 5 with Plain, S/W0, S/W1 and S/W2. Each uses the same single-host timer as the ResNet paired study. There are 30 warmups per case, then one observation per case and image. The input stays FP32. The intermediate tensors have shape [1,65,64], with two transfers at three hops and four at five. The last edge carries ten logits under the selected contract. Compare the arms within the same depth and model. The records reflect a single training seed and one CPU environment.
+
+The [80,000 request records](results/rq3_encoding_contract/vit_validation_20261225/requests.csv) and [per-depth summary](results/rq3_encoding_contract/vit_validation_20261225/summary.json) record 10,000 accepted requests in each authenticated arm. W0 and W2 matched Plain on every prediction. W1 reduced intermediate tensor bytes from 33,280 to 8,320 at three hops and from 66,560 to 16,640 at five hops. At three hops, 39 correct labels became wrong, 36 wrong labels became correct and 25 wrong labels changed to other wrong classes. At five hops those counts were 57, 49 and 44. Accuracy moved from 79.66% to 79.63% and 79.58%, respectively.
+
 ## 4. Manuscript-to-data map
 
 The main implementation under `src/` uses recursive state. The studies under `spac/` expose alternate bindings. The custom CIFAR ResNet has six BasicBlocks and 12 atomic modules. Its five-hop output shapes after omitting batch are 16×32×32, 64×8×8, 128×4×4, 128×1×1 and 10. The trained three-hop split used for C5–C8 and Table 8 has 32×16×16, 128×4×4 and 10. A nine-component ViT at ten hops ends with a forwarding-only stage.
@@ -85,7 +108,8 @@ The main implementation under `src/` uses recursive state. The studies under `sp
 | Fig. 6a,b | Original F2 and replicated S independent forward passes (C7), archived F2 float measurements (C6) | [RQ3](results/rq3_encoding_contract/) · `mixed_stack_b3_c7/`, `replication_20261225/s/b3_c7.json`, `within_cell_b3_c6/` |
 | Table 6, Tables 11–12 | Shared CPU numerical grid, local drift and near-boundary diagnostics | [RQ3](results/rq3_encoding_contract/) · `multiseed_exp3_official_summary.csv`, `multiseed_exp3_official_theory_summary.csv`, `exp3_stress_bounded.csv`, `multiseed_exp3_same_bin_summary.csv`, `multiseed_exp3_near_boundary_summary.csv` |
 | Fig. 7 and Table 7 | Current primary recursive implementation with INT8 digests. Seeded models, synthetic inputs, batch one. Separate proof generation and verification | [Paired runs](results/rq4_overhead_ops/generation_20261225/requests.csv) · [Seed means](results/rq4_overhead_ops/generation_20261225/by_seed.csv) · [Timing and sizes](results/rq4_overhead_ops/generation_20261225/summary.csv) |
-| Table 8 | Trained ResNet, seven paired CPU arms including verification | [Observations and summary](results/rq4_overhead_ops/paired_contracts_20261225/) |
+| Table 8, ResNet | Trained ResNet, seven paired CPU arms including verification | [Observations and summary](results/rq4_overhead_ops/paired_contracts_20261225/) |
+| Table 8, ViT | Validation-selected ViT, N=3 and N=5, four paired arms per depth with the same timer | [Checkpoint, selection, observations and summary](results/rq3_encoding_contract/vit_validation_20261225/) |
 | Fig. 8 and Table 9 | Three TCP workers, FP32 tensors. Controller relays Base64 JSON. INT8 and FP16 specify the digest. Timing ends before final verification | [R023–R026](results/rq4_overhead_ops/m6_m5_real_chain_table.csv) · [Five-seed means and intervals](results/rq4_overhead_ops/m5_4070_multiseed_summary.csv) |
 | Operations and Table 10 | ViT timings, local workers, component timings and a separate 16-session SNN check | [RQ4](results/rq4_overhead_ops/) · `multiseed_exp4_vit_summary.csv`, `exp4_vit_base_microbench_summary.csv`, `exp4_system_edges_summary.csv`, `m5_component_latency_summary.csv` · [SNN runner](experiments/m0_snn_method_c_smoke.py) |
 
@@ -101,7 +125,7 @@ R023 measures MLP/INT8 compatibility. R024 uses MLP/FP16. R025 uses Small-CNN/IN
 
 The primary timing grid has no TCP transport. Its three sizes are separate definitions. R023–R026 additionally measure application traffic in `delta_B_end_to_end_bytes` excluding TCP/IP headers. The release makes the primary multi-seed raw column explicit and adds the original 200-trial denominator to primary proxy rows. The historical single-run and ViT archives retain `delta_B_bytes` as a serialized metadata alias. New writers use explicit field names. Replotting reads the explicit columns.
 
-Five-seed runs use 42, 52, 62, 72 and 82. The original three-host timing intervals are normal approximations with half-width $1.96s/\sqrt{5}$. A zero-event cell uses the one-sided 95% Clopper–Pearson reference $1-0.05^{1/n}$. Values are about 0.30%, 0.93%, 0.99%, 1.85%, 3.07% and 7.22% for 1,000, 320, 300, 160, 96 and 40 trials. Repeated structural submissions do not yield independent population estimates.
+Five-seed runs use 42, 52, 62, 72 and 82. The original three-host timing intervals are normal approximations with half-width $1.96s/\sqrt{5}$. A zero-event cell uses the one-sided 95% Clopper–Pearson reference $1-0.05^{1/n}$. Values are about 0.030%, 0.30%, 0.93%, 0.99%, 1.85%, 3.07% and 7.22% for 10,000, 1,000, 320, 300, 160, 96 and 40 trials. Repeated structural submissions do not yield independent population estimates.
 
 ### Fresh runs and historical runners
 

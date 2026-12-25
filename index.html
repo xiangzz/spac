@@ -54,7 +54,7 @@
       <a class="btn" href="https://github.com/xiangzz/spac/tree/tnsm-p0-20261225">查看代码</a>
       <a class="btn" href="https://github.com/xiangzz/spac/blob/tnsm-p0-20261225/REPRODUCIBILITY.md">复现实验与图表</a>
     </div>
-    <div id="enAbstractBox" class="card" style="display:none;">Distributed inference routes each request through model shards on independently managed nodes. Service operators need evidence of ordered participation and consistent transfers without replaying inference. SPAC binds a fresh session, device identities, registered shard claims and adjacent activation digests into an ordered proof. We bound fresh false attribution to honest nodes under adaptive corruption with at least one honest node and no honest signing queries for the challenge session. The transfer contract specifies whether receivers authenticate a lossy encoding of forwarded floats or the exact integer codes they receive. In a predecessor-tag control, within-cell substitutions caused accepted misclassifications on 69 of 96 initially correct inputs at an early residual-network boundary. On 10,000 CIFAR-10 images previously used for model selection, integer-code forwarding changed 84 predictions and reduced accuracy by 0.01 percentage points. On the primary single-host MLP and ResNet grid, proof generation added 0.23–1.26 ms before verification. In a paired CPU test, integer codes reduced intermediate tensor bytes by 75% with nine prediction changes per 1,000 inputs. A three-host experiment separately demonstrated interoperability with float transport. SPAC supports route auditing while leaving the computational correctness of compromised nodes to complementary mechanisms.</div>
+    <div id="enAbstractBox" class="card" style="display:none;">Distributed inference routes requests through model shards on independently managed devices. Operators need evidence of ordered participation and consistent handoffs without replaying inference. SPAC binds a fresh session, device identities, registered shard claims and adjacent activation digests into an ordered proof. We bound fresh false attribution to honest devices under adaptive corruption, assuming at least one honest device and no honest signing queries for the challenge session. Receivers can authenticate raw floats, a lossy encoding of forwarded floats or the exact integer codes they receive. In an archived predecessor-tag control with lossy authentication, within-cell substitutions caused accepted errors on 69 of 96 initially correct inputs at the first ResNet boundary. Integer forwarding reduced intermediate tensor bytes by 75% in paired CPU tests. It changed 84 predictions on 10,000 CIFAR-10 images previously used to select the ResNet. On a validation-selected vision transformer, it changed 100 and 150 of 10,000 predictions at three and five hops, respectively. Proof generation added 0.23–1.26 ms before verification on a single-host MLP and ResNet grid. A three-host test demonstrated interoperability with float transport. SPAC audits participation without certifying computational correctness at compromised devices.</div>
 
     <div class="specimen" id="heroSpecimen">
       <div class="specimen-bar">
@@ -139,7 +139,7 @@
           <div class="measure-note">原预测正确的 96 张中，50 步和 200 步均有 69 张验收通过但误分类</div>
         </div>
         <div class="measure-cell">
-          <div class="measure-label">W1 配对准确率变化</div>
+          <div class="measure-label">ResNet · W1 配对准确率变化</div>
           <div class="measure-value">−0.01<span class="unit">pp</span></div>
           <div class="measure-note">10,000 张参与选模的图像中有 84 张预测改变。S 和 F2 的结果相同</div>
         </div>
@@ -753,7 +753,7 @@
         <div class="card card-flat">
           <span class="tag tag-indigo">ViT / ViT-base</span>
           <h4 style="margin-top:8px;">CIFAR-10 图像 · 种子初始化</h4>
-          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">ViT 有 6 个编码块，4 个头，维度 64。模型共 9 个组件，$N=10$ 时末跳仅转发。代理扫描和注入测试使用随机初始化权重。ViT-base 另作大张量形状微基准。</p>
+          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">ViT 有 6 个编码块，4 个头，维度 64。模型共 9 个组件，$N=10$ 时末跳仅转发。代理扫描和注入测试使用随机初始化权重。<a href="#vit-validation">表 8 的 ViT</a> 另行训练，单独划出验证集选模。ViT-base 只用来测量大张量开销。</p>
         </div>
       </div>
 
@@ -995,7 +995,7 @@
       <h3 class="sub-title" id="paired-cost">同一请求从创建会话到读出标签要多久？</h3>
       <p style="font-size:14px;">在预先登记好的三跳定制 CIFAR ResNet 上，每类取测试集前 100 张，合计 1,000 张。使用 Core i5-14600KF、两个 CPU 线程和 PyTorch 2.12 串行运行，每组预热 30 次，每张图像随机调整配置顺序。明文也打包和解析 FP32。总耗时含最终验证和标签读出，未计读图、预登记、网络或排队。</p>
       <div class="table-wrap">
-        <div class="table-caption-bar"><span><strong>Table VIII</strong>　三跳配对计时与张量载荷</span><a href="https://github.com/xiangzz/spac/tree/tnsm-p0-20261225/results/rq4_overhead_ops/paired_contracts_20261225">7,000 条逐请求记录</a></div>
+        <div class="table-caption-bar"><span><strong>Table VIII · ResNet</strong>　三跳配对计时与张量载荷</span><a href="https://github.com/xiangzz/spac/tree/tnsm-p0-20261225/results/rq4_overhead_ops/paired_contracts_20261225">7,000 条逐请求记录</a></div>
         <table class="booktabs" id="pairedTiming">
           <thead><tr><th>配置</th><th class="num">会话 ms</th><th class="num">链 ms</th><th class="num">验证 ms</th><th class="num">总 p50 ms</th><th class="num">总 p95 ms</th><th class="num">次/秒</th><th class="num">中间 B</th><th class="num">全部 B</th><th class="num">标签变化</th></tr></thead>
           <tbody>
@@ -1012,6 +1012,26 @@
       <p style="font-size:13px;color:var(--muted);">会话、链与验证分别给出中位数，总分位数按逐次总耗时计算，吞吐由总耗时均值换算。中间载荷合计两个边界，全部载荷另计输入和输出。均只计张量字节，不含证明与网络封装。每个认证配置都接受 1,000/1,000，误拒单侧 95% 上界为 0.30%。</p>
       <p style="font-size:14px;">W1 比 W0 少传 75% 的中间张量字节。所有配置都答对 848 张，但 W1 相对明文改变了 9 张的预测。S 和 F2 在这次运行中的时延差很小，无法确定稳定的速度排名。</p>
 
+      <h3 class="sub-title" id="vit-validation">独立验证集选模的 ViT 在三跳和五跳上表现如何？</h3>
+      <p style="font-size:14px;">另行训练六层 ViT。CIFAR-10 训练集分成 45,000 张拟合样本和 5,000 张分层验证样本，每类留出 500 张。按验证准确率选择第 45 轮，用拟合部分的前 1,024 张校准。<a href="https://github.com/xiangzz/spac/blob/tnsm-p0-20261225/results/rq3_encoding_contract/vit_validation_20261225/selection.json">权重和步长固定</a>后，再在 10,000 张测试图像上评估。每张图像随机排列八个配置。计时范围和预热次数与上表一致。</p>
+      <div class="table-wrap">
+        <div class="table-caption-bar"><span><strong>Table VIII · ViT</strong>　每行 10,000 次请求</span><a href="https://github.com/xiangzz/spac/tree/tnsm-p0-20261225/results/rq3_encoding_contract/vit_validation_20261225">模型与 80,000 条逐请求记录</a></div>
+        <table class="booktabs" id="vitTiming">
+          <thead><tr><th class="num">跳数</th><th>配置</th><th class="num">会话 ms</th><th class="num">链 ms</th><th class="num">验证 ms</th><th class="num">总 p50 ms</th><th class="num">总 p95 ms</th><th class="num">次/秒</th><th class="num">中间 B</th><th class="num">全部 B</th><th class="num">答对</th><th class="num">标签变化</th></tr></thead>
+          <tbody>
+            <tr><td class="num">3</td><td>Plain</td><td class="num">—</td><td class="num">2.834</td><td class="num">—</td><td class="num">2.87</td><td class="num">4.90</td><td class="num">314.9</td><td class="num">33,280</td><td class="num">45,608</td><td class="num">7,966</td><td class="num">—</td></tr>
+            <tr><td class="num">3</td><td>S/W0</td><td class="num">0.039</td><td class="num">3.037</td><td class="num">0.049</td><td class="num">3.16</td><td class="num">5.44</td><td class="num">286.0</td><td class="num">33,280</td><td class="num">45,608</td><td class="num">7,966</td><td class="num">0</td></tr>
+            <tr><td class="num">3</td><td>S/W1</td><td class="num">0.038</td><td class="num">3.082</td><td class="num">0.053</td><td class="num">3.21</td><td class="num">5.47</td><td class="num">281.6</td><td class="num">8,320</td><td class="num">20,618</td><td class="num">7,963</td><td class="num">100</td></tr>
+            <tr><td class="num">3</td><td>S/W2</td><td class="num">0.039</td><td class="num">3.143</td><td class="num">0.078</td><td class="num">3.29</td><td class="num">5.65</td><td class="num">274.2</td><td class="num">33,280</td><td class="num">45,608</td><td class="num">7,966</td><td class="num">0</td></tr>
+            <tr><td class="num">5</td><td>Plain</td><td class="num">—</td><td class="num">2.933</td><td class="num">—</td><td class="num">2.96</td><td class="num">5.08</td><td class="num">306.1</td><td class="num">66,560</td><td class="num">78,888</td><td class="num">7,966</td><td class="num">—</td></tr>
+            <tr><td class="num">5</td><td>S/W0</td><td class="num">0.039</td><td class="num">3.254</td><td class="num">0.055</td><td class="num">3.38</td><td class="num">5.78</td><td class="num">268.1</td><td class="num">66,560</td><td class="num">78,888</td><td class="num">7,966</td><td class="num">0</td></tr>
+            <tr><td class="num">5</td><td>S/W1</td><td class="num">0.039</td><td class="num">3.332</td><td class="num">0.060</td><td class="num">3.46</td><td class="num">5.90</td><td class="num">261.8</td><td class="num">16,640</td><td class="num">28,938</td><td class="num">7,958</td><td class="num">150</td></tr>
+            <tr><td class="num">5</td><td>S/W2</td><td class="num">0.039</td><td class="num">3.443</td><td class="num">0.079</td><td class="num">3.59</td><td class="num">6.17</td><td class="num">252.4</td><td class="num">66,560</td><td class="num">78,888</td><td class="num">7,966</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:14px;">六个认证配置各通过 10,000/10,000 次，误拒的单侧 95% 上界约 0.030%。W0 和 W2 与同跳数的明文预测一致。W1 把中间载荷减少 75%。三跳与五跳分别改变 100 和 150 张预测，准确率从 79.66% 变为 79.63% 和 79.58%。这组结果只覆盖一个训练种子，跳数与精度的关系还需要更多实验验证。</p>
+
       <div class="grid-3">
         <div class="card card-flat">
           <h4>分项微秒级成本</h4>
@@ -1022,7 +1042,7 @@
           </ul>
         </div>
         <div class="card card-flat">
-          <h4>ViT 与大张量激活</h4>
+          <h4>种子初始化的 ViT 与大张量微基准</h4>
           <ul class="clean-list" style="font-size:13.5px;margin:0;">
             <li>ViT/CIFAR-10：$N=5$ 为 $5.23 \to 6.08$ ms（$+0.85$ ms，约 169 sess/s，编码 0.41 ms）；$N=10$ 为 $5.17 \to 6.87$ ms（$+1.71$ ms，约 150 sess/s，编码 0.73 ms），边界载荷约 4.28 KB。</li>
             <li>ViT-base 形状微基准（$N=5$）：$85.53 \to 89.62$ ms（$+4.09$ ms，约 11.16 sess/s，总编码 1.90 ms，边界载荷约 151 KB）。</li>
