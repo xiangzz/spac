@@ -318,7 +318,7 @@
       }
       nodesHost.innerHTML = html;
       const honestCount = N - k;
-      expEl.innerHTML = `当前链上有 <strong>${honestCount}</strong> 台 honest 设备（未腐化集合 $\mathcal{U}$ 大小为 ${honestCount}）。被腐化节点可用自己的密钥签署任意内容（其计算正确性属 <strong>OOS-1</strong>）；但攻击者若想让任意一台<strong>未参与会话 $sid^*$ 的 honest 设备</strong>被证明虚假记为“已参与”，仍必须伪造其 HMAC（EUF-CMA）或撞出 nonce/哈希碰撞（式 10 中 $N$ 的上界来自自适应腐化位置选择）。论文在 324 个 $(model, N, k, layout, attack)$ 合谋组中实测伪造成功率全部为 <strong>0</strong>（每组 $n=320$，UB $0.93\%$）。`;
+      expEl.innerHTML = `当前链上有 <strong>${honestCount}</strong> 台诚实设备。挑战会话不向诚实节点查询标签。被控设备可以用自己的密钥签名，其计算正确性属于 OOS-1。合谋测试覆盖 MLP、ResNet 和序列 Transformer，324 组中每组放行 0/320，单侧 95% 上界为 0.93%。`;
       renderMathIn(expEl);
     }
 
@@ -337,11 +337,11 @@
     const sel = $('#deployGoal'), out = $('#deployAdvice');
     if (!sel || !out) return;
     const advice = {
-      legacy: ['transmitted codes（若中间量化可接受） + HMAC-SHA256 + TA-3', '旧边缘节点无需 TEE 即可立即审计路由合规，HMAC 单跳仅微秒级（主网格 ΔT 仅 0.65–2.56 ms），传整数码消除混合精度栈的重复量化歧义与 same-bin 替换。'],
+      legacy: ['整数码 W1（若中间量化可接受） + HMAC-SHA256 + TA-3', 'TA-3 绑定注册声明。主表的单机证明生成增量为 0.23–1.26 ms。验收与网络传输需另行计时，部署前应按服务时限核对。'],
       audit: ['transmitted codes + Ed25519 签名 + TA-3（按需叠加 TA-4）', '将逐跳认证器换成 Ed25519 后，验证端不再保存任何设备私钥（缓解 OOS-5 的密钥集中风险），第三方可独立验签；代价是延迟增至约 1.58–1.71×。注意这仍不替代硬件运行完整性。'],
-      quantok: ['transmitted codes + HMAC-SHA256 + TA-3', '这是论文默认推荐的高性价比组合：消除中间链路 same-bin 替换与跨栈转精度哈希失配（早期边界有害事件 69/96 → 0），CIFAR-10 准确率差仅 0.01 pp，延迟保持最低档。'],
+      quantok: ['整数码 W1 + HMAC-SHA256 + TA-3', 'W1 对中间链路上的整数码先认证再解码。在参与过选模的 10,000 张 CIFAR-10 图像中，全链 W1 使 84 张的预测发生变化，准确率净降 0.01 个百分点。'],
       highval: ['transmitted codes + TA-4（TEE / measured boot） + 轻量计算正确性检查', '仅靠 TA-3 的 μᵢ 无法防止持钥被控节点偷换模型（见负对照 OOS-2）。开启硬件测量背书绑定 μᵢ（TA-4），并在关键分片上叠加 ZK / 线性层检查以覆盖 OOS-1。'],
-      floatreq: ['float forwarding（编码置于转精度之前） + HMAC-SHA256 + 明确标记 same-bin 残余风险', '仅在下游分片严格要求未量化浮点输入时保留浮点转发；务必在精度转换前完成 E_a 编码，明确编码时机，并向审计方披露早期边界最高 71.9% 的 same-bin 有害翻转残余风险。']
+      floatreq: ['原始 FP32 字节认证 W0，或评估 W2 的同格风险', '若使用 W2，需在转换精度前计算摘要。F2 首边界在 96 张原预测正确的样本中出现过 69 次验收通过且误分类，不能直接将该比例套用于新模型。']
     };
     function update() {
       const [head, body] = advice[sel.value];
@@ -386,14 +386,13 @@
     const host = $('#chartSameCell');
     if (!host) return;
     const data = [
-      { g: 'Boundary 1', sub: '10 步 PGD', pct: 69.8, cnt: '67/96', tc: false },
-      { g: 'Boundary 1', sub: '50 步 PGD', pct: 71.9, cnt: '69/96', tc: false },
-      { g: 'Boundary 1', sub: '200 步 PGD', pct: 71.9, cnt: '69/96', tc: false },
-      { g: 'Boundary 2', sub: '10 步 PGD', pct: 19.8, cnt: '19/96', tc: false },
-      { g: 'Boundary 2', sub: '50 步 PGD', pct: 20.8, cnt: '20/96', tc: false },
-      { g: 'Boundary 2', sub: '200 步 PGD', pct: 20.8, cnt: '20/96', tc: false },
-      { g: 'Final 边界/对照', sub: '200 步', pct: 0, cnt: '0/96', tc: false },
-      { g: '传整数码缓解', sub: 'TC 契约', pct: 0, cnt: '0/96 有害', tc: true }
+      { g: 'Boundary 1', sub: '10 步 PGD', pct: 69.8, cnt: '67/96' },
+      { g: 'Boundary 1', sub: '50 步 PGD', pct: 71.9, cnt: '69/96' },
+      { g: 'Boundary 1', sub: '200 步 PGD', pct: 71.9, cnt: '69/96' },
+      { g: 'Boundary 2', sub: '10 步 PGD', pct: 19.8, cnt: '19/96' },
+      { g: 'Boundary 2', sub: '50 步 PGD', pct: 20.8, cnt: '20/96' },
+      { g: 'Boundary 2', sub: '200 步 PGD', pct: 20.8, cnt: '20/96' },
+      { g: '末端边界', sub: '200 步', pct: 0, cnt: '0/96' }
     ];
     const W = 880, H = 330, L = 58, R = 22, T = 40, B = 66;
     const pw = W - L - R, ph = H - T - B, yMax = 80;
@@ -411,7 +410,7 @@
       const bw = 50;
       const h = (d.pct / yMax) * ph;
       const y = yOf(d.pct);
-      const cls = d.tc ? 'fill-c1' : 'fill-c3';
+      const cls = 'fill-c3';
       const label = d.pct === 0 ? '0%' : d.pct.toFixed(1) + '%';
       s += `<g class="bar-g">`;
       s += `<rect class="chart-bar ${cls}" x="${cx - bw / 2}" y="${y}" width="${bw}" height="${Math.max(h, d.pct === 0 ? 2 : 0)}" rx="2" tabindex="0" aria-label="${esc(d.g)} ${d.sub}：有害事件 ${d.cnt}，${label}"/>`;
@@ -421,16 +420,12 @@
       s += `<text x="${cx}" y="${H - B + 41}" text-anchor="middle" style="font-size:11px;">${esc(d.sub)}</text>`;
       s += `</g>`;
     });
-    const divX = L + bwBand * 7;
-    s += `<line x1="${divX}" x2="${divX}" y1="${T - 8}" y2="${H - B}" stroke="var(--petrol)" stroke-dasharray="4 4" stroke-width="1.4"/>`;
     s += `<line class="axis-line" x1="${L}" x2="${W - R}" y1="${T + ph}" y2="${T + ph}"/>`;
     s += `</svg>`;
     host.innerHTML = s;
     $$('.chart-bar', host).forEach((bar, i) => {
       const d = data[i];
-      const note = d.tc
-        ? '切换到 transmitted codes 后，线上字节与干净编码一致，D₂ 解码得到规范量化值，预测保持正确（完整 CIFAR-10 精度 84.17%→84.16%）。'
-        : (d.pct === 0 ? '末端边界与恒等/零步/同半径随机对照均未产生有害事件。' : 'float forwarding 下扰动浮点直接送入下一跳计算，虽然量化摘要一致，分类仍被翻转。');
+      const note = d.pct === 0 ? '末端边界在 200 步下没有观察到有害事件，单侧 95% 上界 3.07%。' : 'F2 归档中 W2 的统计。分母为 96 张原本预测正确的图像。';
       bindBarTooltip(bar, () => `<strong>${esc(d.g)} · ${esc(d.sub)}</strong><br>有害事件：${esc(d.cnt)}（${d.pct.toFixed(1)}%）<br><span style="font-size:11px;opacity:0.88;">${esc(note)}</span>`);
     });
   }
@@ -438,19 +433,17 @@
   function renderLatencyChart() {
     const host = $('#chartLatency');
     if (!host) return;
-    const rows = [
-      { label: 'MLP · N=3', model: 'MLP', N: 3, plain: 0.55, auth: 1.20, dt: 0.65, ci: 0.25, thr: 833 },
-      { label: 'MLP · N=5', model: 'MLP', N: 5, plain: 0.65, auth: 1.65, dt: 1.00, ci: 0.24, thr: 606 },
-      { label: 'MLP · N=10', model: 'MLP', N: 10, plain: 0.95, auth: 2.79, dt: 1.84, ci: 0.24, thr: 358 },
-      { label: 'ResNet-18 · N=3', model: 'ResNet-18', N: 3, plain: 3.13, auth: 3.99, dt: 0.85, ci: 0.10, thr: 251 },
-      { label: 'ResNet-18 · N=5', model: 'ResNet-18', N: 5, plain: 3.27, auth: 4.92, dt: 1.65, ci: 0.48, thr: 203 },
-      { label: 'ResNet-18 · N=10', model: 'ResNet-18', N: 10, plain: 3.42, auth: 5.98, dt: 2.56, ci: 0.35, thr: 167 }
-    ];
+    // Keep the interactive plot and Table 7 on a single data source.
+    const rows = $$('#generationTiming tbody tr').map(tr => {
+      const [model, n, plain, auth, dt, ci, verify, thr] = Array.from(tr.cells, cell => cell.textContent);
+      return { label: model + ' · N=' + n, model, N: +n, plain: +plain, auth: +auth,
+        dt: +dt, ci: +ci, verify: +verify, thr: +thr };
+    });
     const W = 900, H = 340, L = 54, R = 22, T = 50, B = 58;
-    const pw = W - L - R, ph = H - T - B, yMax = 7;
+    const pw = W - L - R, ph = H - T - B, yMax = 4;
     const yOf = (v) => T + ph - (v / yMax) * ph;
-    let s = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="明文与 SPAC 认证延迟对比柱状图">`;
-    for (let v = 0; v <= 7; v++) {
+    let s = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="明文与 SPAC 含证明生成的链耗时对比柱状图">`;
+    for (let v = 0; v <= yMax; v++) {
       const y = yOf(v);
       s += `<line class="grid-line" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/>`;
       s += `<text x="${L - 9}" y="${y + 4}" text-anchor="end">${v}</text>`;
@@ -463,10 +456,10 @@
       const startX = gx + (gw - (2 * bw + gap)) / 2;
       const yPlain = yOf(r.plain), yAuth = yOf(r.auth);
       s += `<rect class="chart-bar fill-c2" opacity="0.52" x="${startX}" y="${yPlain}" width="${bw}" height="${T + ph - yPlain}" rx="2" tabindex="0" data-idx="${i}" data-kind="plain" aria-label="${r.label} 明文延迟 ${r.plain} ms"/>`;
-      s += `<rect class="chart-bar fill-c1" x="${startX + bw + gap}" y="${yAuth}" width="${bw}" height="${T + ph - yAuth}" rx="2" tabindex="0" data-idx="${i}" data-kind="auth" aria-label="${r.label} 认证延迟 ${r.auth} ms"/>`;
-      s += `<text class="val-label" x="${startX + bw / 2}" y="${yPlain - 6}" text-anchor="middle" style="font-size:10.5px;">${r.plain.toFixed(2)}</text>`;
-      s += `<text class="val-label" x="${startX + bw + gap + bw / 2}" y="${yAuth - 6}" text-anchor="middle" style="font-size:10.5px;">${r.auth.toFixed(2)}</text>`;
-      s += `<text x="${gx + gw / 2}" y="${Math.min(yPlain, yAuth) - 24}" text-anchor="middle" style="font-weight:700;font-size:11px;fill:var(--primary);">+${r.dt.toFixed(2)} ms</text>`;
+      s += `<rect class="chart-bar fill-c1" x="${startX + bw + gap}" y="${yAuth}" width="${bw}" height="${T + ph - yAuth}" rx="2" tabindex="0" data-idx="${i}" data-kind="auth" aria-label="${r.label} 含证明生成的链耗时 ${r.auth} ms"/>`;
+      s += `<text class="val-label" x="${startX + bw / 2}" y="${yPlain - 6}" text-anchor="middle" style="font-size:10.5px;">${r.plain.toFixed(3)}</text>`;
+      s += `<text class="val-label" x="${startX + bw + gap + bw / 2}" y="${yAuth - 6}" text-anchor="middle" style="font-size:10.5px;">${r.auth.toFixed(3)}</text>`;
+      s += `<text x="${gx + gw / 2}" y="${Math.min(yPlain, yAuth) - 24}" text-anchor="middle" style="font-weight:700;font-size:11px;fill:var(--primary);">+${r.dt.toFixed(3)} ms</text>`;
       s += `<text x="${gx + gw / 2}" y="${H - B + 24}" text-anchor="middle" style="font-weight:600;fill:var(--text);">${esc(r.model)}</text>`;
       s += `<text x="${gx + gw / 2}" y="${H - B + 41}" text-anchor="middle" style="font-size:11px;">N = ${r.N}</text>`;
     });
@@ -477,7 +470,7 @@
     host.innerHTML = s;
     $$('.chart-bar', host).forEach(bar => {
       const r = rows[Number(bar.getAttribute('data-idx'))];
-      bindBarTooltip(bar, () => `<strong>${esc(r.model)} · N = ${r.N}</strong><br>T_plain = ${r.plain.toFixed(2)} ms · T_auth = ${r.auth.toFixed(2)} ms<br>ΔT = <strong>+${r.dt.toFixed(2)} ms</strong>（CI95 半宽 ±${r.ci.toFixed(2)} ms）<br>认证吞吐 ≈ ${r.thr} sess/s`);
+      bindBarTooltip(bar, () => `<strong>${esc(r.model)} · N = ${r.N}</strong><br>T_plain = ${r.plain.toFixed(3)} ms · T_auth = ${r.auth.toFixed(3)} ms<br>ΔT = <strong>+${r.dt.toFixed(3)} ms</strong>（CI95 半宽 ±${r.ci.toFixed(3)} ms）<br>最终验证另计 ${r.verify.toFixed(3)} ms<br>生成吞吐（验收前） ≈ ${r.thr} sess/s`);
     });
   }
 
@@ -519,7 +512,7 @@
     $$('.chart-bar', host).forEach(bar => {
       const gi = Number(bar.getAttribute('data-g')), si = Number(bar.getAttribute('data-s'));
       const g = groups[gi];
-      bindBarTooltip(bar, () => `<strong>链长 N = ${g.N} · ${esc(names[si])}</strong><br>大小：<strong>${g.vals[si].toLocaleString()} B</strong><br><span style="font-size:11px;opacity:0.88;">原始密码学字段 128N B；JSON 协议开销 1,058 / 1,720 / 3,377 B；总证明再加 40 B 输出。</span>`);
+      bindBarTooltip(bar, () => `<strong>链长 N = ${g.N} · ${esc(names[si])}</strong><br>大小：<strong>${g.vals[si].toLocaleString()} B</strong><br><span style="font-size:11px;opacity:0.88;">原始字段为 128N B。ASCII 状态与 JSON 记录合计 1,058 / 1,720 / 3,377 B。总证明再加 40 B 输出。</span>`);
     });
   }
 
@@ -678,7 +671,7 @@
         </div>`;
       });
       html += `</div>
-        <p style="font-size:12px;color:var(--muted);margin:12px 0 0;"><strong>读法提示：</strong>对攻击场景，「拒绝 / 拦截 / 0/320」代表防御成功，「放行 / 320/320」代表攻击生效。明确写出 <code>Table XII</code> 与 <code>0/320</code>、<code>320/320</code> 的单元格直接取自论文 Table XII（MLP, N=5, n=320）；其余为根据 §5.1 各基线定义给出的机制对照说明（非新增实验数据）。</p>`;
+        <p style="font-size:12px;color:var(--muted);margin:12px 0 0;"><strong>读法提示：</strong>对攻击场景，「拒绝 / 拦截 / 0/320」代表防御成功，「放行 / 320/320」代表攻击生效。明确写出 <code>Table XIII</code> 与 <code>0/320</code>、<code>320/320</code> 的单元格直接取自论文 Table XIII（MLP, N=5, n=320）；其余为根据 §5.1 各基线定义给出的机制对照说明（非新增实验数据）。</p>`;
       $('#simBaselines').innerHTML = html;
     }
 
@@ -853,7 +846,7 @@
       },
       route: {
         title: 'route_id　注册路由标识',
-        body: '把本次证明钉死在指定服务链路由上，同时参与 sid 的生成。防止攻击者把一条合法链路上产生的票据拼接到另一条未授权路由的审计里（路由拼接在 5,184 次子句因子网格中被全部拒绝）。',
+        body: '路由标识参与会话标识生成，将逐跳记录关联到指定路由。5,184 次配置提交仅使用 8 张同类输入，用于检查子句覆盖。',
         short: '绑定注册路由，阻止跨路由票据拼接。',
         scenario: 'swap', btn: '在实验室查看：路由与顺序篡改'
       },

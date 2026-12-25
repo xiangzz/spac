@@ -474,8 +474,8 @@
       verdict = 'Reject'; tone = 'reject'; failedLineLabel = 'Algorithm 1 Line 9（HMAC 标签不匹配）';
       title = '拒绝（Reject）——代理节点被识破';
       desc = '代理复制了公开的 ID₂ 与注册声明 μ₂（这些字段验证通过！），但没有共享密钥 K₂，无法为伪造的消息生成合法 HMAC，在第 2 跳标签校验处断链。';
-      notesHtml = `<p><strong>对应保证：</strong>PPA-1（不可伪造参与标签）与 Theorem 1。论文实测中，full-model oracle 代理在 Baseline A 上 ASR = 1.0（完全骗过输出阈值检查），而 SPAC 在主网格 FAR = 0/1000（UB 0.30%）。</p><p><em>若代理进一步“完全不走原链、只拿末端结果”并试图持有末端密钥绕过 B，只要中间 honest 节点未参与，SPAC 依然因其缺失合法链式标签而拒绝（对比 Table XII Oracle proxy 行）。</em></p>`;
-      baselines = { B: ['Accept (320/320)', 'Table XII：同输出代理+末端钥可骗过 B'], 'C-1': ['Reject (0/320)', '无 K₂ 伪造标签不合法'], 'C-2': ['Reject (0/320)', '无 K₂ 伪造标签不合法'], E: ['Reject (0/320)', 'CRA 设备清单不符（Table XII）'], SPAC: ['Reject (0/320)', 'Line 9 HMAC 校验失败'] };
+      notesHtml = `<p><strong>对应保证：</strong>PPA-1（不可伪造参与标签）与 Theorem 1。论文实测中，full-model oracle 代理在 Baseline A 上 ASR = 1.0（完全骗过输出阈值检查），而 SPAC 在主网格 FAR = 0/1000（UB 0.30%）。</p><p><em>若代理进一步“完全不走原链、只拿末端结果”并试图持有末端密钥绕过 B，只要中间 honest 节点未参与，SPAC 依然因其缺失合法链式标签而拒绝（对比 Table XIII Oracle proxy 行）。</em></p>`;
+      baselines = { B: ['Accept (320/320)', 'Table XIII：同输出代理+末端钥可骗过 B'], 'C-1': ['Reject (0/320)', '无 K₂ 伪造标签不合法'], 'C-2': ['Reject (0/320)', '无 K₂ 伪造标签不合法'], E: ['Reject (0/320)', 'CRA 设备清单不符（Table XIII）'], SPAC: ['Reject (0/320)', 'Line 9 HMAC 校验失败'] };
     }
 
     else if (scenario === 'skip') {
@@ -537,8 +537,8 @@
       verdict = 'Reject'; tone = 'reject'; failedLineLabel = 'Algorithm 1 Line 6（位置 i 的 (ID_i, μ_i) 与注册库不符）';
       title = '拒绝（Reject）——逻辑顺序重签被位置绑定拦截';
       desc = '攻击者使用 D₂、D₃ 的真实密钥，按新顺序构造了自洽的 mᵢ 与 HMAC（甚至链状态 zᵢ 也是连续递推的），但 mᵢ 中绑定的位置 i 与记录里的 ID 暴露了顺序：位置 2 出现 ID₃ ≠ R[2].ID。';
-      notesHtml = `<p><strong>这正是 Table XII「逻辑顺序重签（恒等链）」一行揭示的差异：</strong>Baseline C-1 没有位置与链式绑定（放行 320/320），Baseline B 只看末端（放行 320/320）；SPAC 通过位置注册核对（Line 6）与前驱链状态拒绝全部重排（0/320，UB 0.009）。</p>`;
-      baselines = { B: ['320/320 放行', 'Table XII 第 5 行'], 'C-1': ['320/320 放行', 'Table XII：无 zᵢ 时恒等链重排放行'], 'C-2': ['320/320 放行', 'Table XII 第 5 行'], E: ['0/320 拒绝', 'Table XII：CRA 核对设备声明清单'], SPAC: ['0/320 拒绝', 'Table XII + Line 6 位置绑定'] };
+      notesHtml = `<p><strong>这正是 Table XIII「逻辑顺序重签（恒等链）」一行揭示的差异：</strong>Baseline C-1 没有位置与链式绑定（放行 320/320），Baseline B 只看末端（放行 320/320）；SPAC 通过位置注册核对（Line 6）与前驱链状态拒绝全部重排（0/320，UB 0.0093）。</p>`;
+      baselines = { B: ['320/320 放行', 'Table XIII 第 5 行'], 'C-1': ['320/320 放行', 'Table XIII：无 zᵢ 时恒等链重排放行'], 'C-2': ['320/320 放行', 'Table XIII 第 5 行'], E: ['0/320 拒绝', 'Table XIII：CRA 核对设备声明清单'], SPAC: ['0/320 拒绝', 'Table XIII + Line 6 位置绑定'] };
     }
 
     else if (scenario === 'replay') {
@@ -553,7 +553,7 @@
       title = '拒绝（Reject）——跨会话重放失效';
       desc = '提交的证明 P_old 在旧会话里完全合法，但验证者本次会话的 ctx 携带了新鲜随机数 ν_new 与新的 sid_new。Algorithm 1 用验证者本地 ctx.sid 与 z₀ 重构 mᵢ 并重算 zᵢ，旧标签自然对不上。';
       notesHtml = `<p><strong>细节：</strong>Line 2 首先确认 ctx 自身的 sid 与其字段 (ν, t_exp, route_id, model_ver, x_hash) 一致（防止伪造上下文），Line 3 用该新鲜 sid 初始化 z₀，Line 8–9 用该 sid 重构 mᵢ。因为 sid 嵌入 mᵢ，即便攻击者保持原证明的所有 uᵢ、vᵢ 不变，也无法复用旧 tᵢ。</p><p class="tag tag-info" style="margin-top:4px;">旧会话 sid_old = ${oldCtx.sid.slice(0, 24)}…</p> <p class="tag tag-indigo" style="margin-top:4px;">新会话 sid_new = ${ctx.sid.slice(0, 24)}…</p>`;
-      baselines = { B: ['拒绝跨会话重放', 'B 同样包含 sid（但绑不住中间跳）'], 'C-1': ['若消息含 sid 可挡跨会话', '但不绑前驱链，易受同会话内拼接'], 'C-2': ['若消息无会话绑定则放行', 'Table XII 揭示同会话拼接风险'], E: ['不防会话级激活重放', 'CRA 只管设备注册状态'], SPAC: ['Reject', 'sid + ν + t_exp 会话绑定'] };
+      baselines = { B: ['拒绝跨会话重放', 'B 同样包含 sid（但绑不住中间跳）'], 'C-1': ['若消息含 sid 可挡跨会话', '但不绑前驱链，易受同会话内拼接'], 'C-2': ['若消息无会话绑定则放行', 'Table XIII 揭示同会话拼接风险'], E: ['不防会话级激活重放', 'CRA 只管设备注册状态'], SPAC: ['Reject', 'sid + ν + t_exp 会话绑定'] };
     }
 
     else if (scenario === 'aia') {
@@ -565,8 +565,8 @@
       verdict = 'Reject'; tone = 'reject'; failedLineLabel = 'Algorithm 1 Line 10（相邻摘要 v₁ ≠ u₂ 不连续）';
       title = '拒绝（Reject）——所有 HMAC 都合法，但 v₁ ≠ u₂ 抓住了注入！';
       desc = '网络中间人篡改了 D₁ → D₂ 之间的线上载荷。D₂ 是 honest 节点，它对“实际收到的字节”计算 u₂ 并用真密钥 K₂ 签名——所以 t₂ 是合法 HMAC、z₂ 也正确链接！唯一不一致的是 D₁ 承诺的 v₁ 与 D₂ 报告的 u₂。';
-      notesHtml = `<p><strong>为什么这条轨迹如此重要？</strong>它说明仅靠“每跳 HMAC 合法 + z 链递推”不足以阻止传输途中的载荷替换：还必须显式强制相邻摘要等式 $v_{i-1} = u_i$。这正是 Table XII 中 Baseline C-2（无连续性，AIA-1 放行 320/320）与 C-1（保留连续性，0/320）的分水岭；CRA（Baseline E）同样放行全部注入（AIR = 1.0）。</p><p>点击「↻ 抽取新鲜 ν」上方契约切换为 <code>float forwarding</code> 或 <code>transmitted codes</code>，可看到无论哪种契约，D₂ 都对收到的对象算 u₂，因此都会触发 Line 10。</p>`;
-      baselines = { B: ['0/320 拦截', 'Table XII AIA-1 行（B 比对 y_ref）'], 'C-1': ['0/320 拦截', 'Table XII：保留 v_{i−1}=u_i 可挡注入'], 'C-2': ['320/320 放行', 'Table XII：去掉连续性后注入全部放行'], E: ['320/320 放行', 'Table XII：CRA 完全看不见激活注入'], SPAC: ['0/320 拒绝', 'Line 10：v₁ ≠ u₂'] };
+      notesHtml = `<p><strong>为什么这条轨迹如此重要？</strong>它说明仅靠“每跳 HMAC 合法 + z 链递推”不足以阻止传输途中的载荷替换：还必须显式强制相邻摘要等式 $v_{i-1} = u_i$。这正是 Table XIII 中 Baseline C-2（无连续性，AIA-1 放行 320/320）与 C-1（保留连续性，0/320）的分水岭；CRA（Baseline E）同样放行全部注入（AIR = 1.0）。</p><p>点击「↻ 抽取新鲜 ν」上方契约切换为 <code>float forwarding</code> 或 <code>transmitted codes</code>，可看到无论哪种契约，D₂ 都对收到的对象算 u₂，因此都会触发 Line 10。</p>`;
+      baselines = { B: ['0/320 拦截', 'Table XIII AIA-1 行（B 比对 y_ref）'], 'C-1': ['0/320 拦截', 'Table XIII：保留 v_{i−1}=u_i 可挡注入'], 'C-2': ['320/320 放行', 'Table XIII：去掉连续性后注入全部放行'], E: ['320/320 放行', 'Table XIII：CRA 完全看不见激活注入'], SPAC: ['0/320 拒绝', 'Line 10：v₁ ≠ u₂'] };
     }
 
     else if (scenario === 'samecell') {
@@ -584,7 +584,7 @@
         hopViews[1].note = 'F₂ 吃进了同格扰动浮点！';
         title = `验证通过（Accept），但预测被翻转：${cleanCls.label} → ${attackedCls.label}！`;
         desc = `虽然 a₁' 与 a₁ 落在完全相同的量化格里（E_a(a₁') = E_a(a₁)：成立，因此 v₁ = u₂ 成立、全部 HMAC 合法），但 float forwarding 模式下 F₂ 直接消费“未量化的受扰浮点”计算，导致输出翻转。`;
-        notesHtml = `<p><strong>论文实证对应（Sec. 5.4）：</strong>在 Split ResNet-18 的 boundary 1 上，PGD 10 步造成 67/96（69.8%）有害事件，50/200 步达 69/96（71.9%）；boundary 2 为 19.8% / 20.8%。<em>Lossy-encoding equality cannot guarantee semantic equivalence under float forwarding.</em></p>
+        notesHtml = `<p><strong>F2 归档 · 浮点转发 W2</strong>　定制 CIFAR ResNet 首边界在 96 张原预测正确的图像中，10 步出现 67 次有害事件，50 步和 200 步均为 69 次。第二边界依次为 19、20、20 次。这里展示的简化教学模型使用独立输入。</p>
         <div class="table-wrap"><table class="booktabs"><thead><tr><th>对比项</th><th>干净输入</th><th>same-bin 扰动后</th><th>是否变化</th></tr></thead><tbody>
         <tr><td>整数码 E_a 编码（前 5 维）</td><td><code>[${sim.codesClean.slice(0, 5).join(',')}…]</code></td><td><code>[${sim.codesPerturbed.slice(0, 5).join(',')}…]</code></td><td><span class="tag tag-ok">完全一致</span></td></tr>
         <tr><td>送入 F₂ 的浮点前 3 维</td><td><code>[${a1Clean.slice(0, 3).map(n => n.toFixed(4)).join(', ')}]</code></td><td><code>[${perturbedA1.slice(0, 3).map(n => n.toFixed(4)).join(', ')}]</code></td><td><span class="tag tag-bad">已被修改</span></td></tr>
@@ -602,7 +602,7 @@
         <tr><td>D₂ 实际计算输入（Decode(w₁) 前 3 维）</td><td><code>[${decodeCodes(sim.codesClean).slice(0, 3).map(n => n.toFixed(4)).join(', ')}]</code></td><td><code>[${decodeCodes(sim.codesClean).slice(0, 3).map(n => n.toFixed(4)).join(', ')}]</code></td><td><span class="tag tag-ok">完全相同</span></td></tr>
         <tr><td>最终分类 / logits</td><td>${cleanCls.label} [${cleanCls.logits.map(n => n.toFixed(3)).join(', ')}]</td><td>${attackedCls.label} [${attackedCls.logits.map(n => n.toFixed(3)).join(', ')}]</td><td><span class="tag tag-ok">保持正确</span></td></tr>
         </tbody></table></div>
-        <p style="margin-top:8px;">切换到上方 <strong>float forwarding</strong> 对比同一攻击：在相同扰动下输出翻转！论文在完整 10,000 张 CIFAR-10 测试集上验证传整数码准确率仅从 84.17% 变为 84.16%（差 0.01 pp）。</p>`;
+        <p style="margin-top:8px;">F2 的 W1 干净对照每个边界均有 96/96 张验收通过且预测正确。另在参与过选模的 10,000 张图像上，全链 W1 的准确率由 84.17% 变为 84.16%，共 84 张改变预测。</p>`;
         baselines = { B: ['末端机制无法消除链路语义歧义', '依赖参考输出比对'], 'C-1': ['TC 契约下同样保持正确', '因编码与解码输入规范一致'], 'C-2': ['TC 契约下同样保持正确', '同上'], E: ['不涉及数值契约', 'CRA 不处理激活编码'], SPAC: ['Accept + 预测不变', '96/96 验证通过且正确，0 有害事件'] };
       }
     }

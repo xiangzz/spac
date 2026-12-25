@@ -1,124 +1,61 @@
 # SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains
 
-[简体中文](README.md) | **English**
+[简体中文](README.md) | **English** · [Project site](https://xiangzz.github.io/spac/) · [Reproduction guide](REPRODUCIBILITY.md) · [Version tnsm-p0-20261225](https://github.com/xiangzz/spac/tree/tnsm-p0-20261225)
 
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+SPAC lets an orchestrator audit a request using an ordered proof of device identities, registered shard claims and adjacent activation digests. Verification needs no replay of inference. The baseline authenticates claims. Computation by compromised workers, runtime integrity, key side channels and verifier compromise require separate safeguards.
 
-Reference implementation, frozen verification suite, checkpoints, and archived evaluation artifacts accompanying **"SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains"**.
+## Reading the evidence
 
-## Overview
+The [primary implementation](src/protocol/) uses recursive state. The [second implementation](spac/protocol/) supports recursive S (`--scheme s`) and the predecessor-tag control F2 (`--scheme f2`). Clean C5, C7 and C8 replications cover both schemes. The archived C6 observations use F2.
 
-SPAC binds device identities, registered shard claims ($\mu_i$), per-hop HMAC-SHA256 tags ($t_i$), recursive chain states ($z_i$), and cross-hop encoded-activation digests ($u_i, v_i$) into a single session-bound proof that a verifier can audit without replaying inference. It explicitly distinguishes two wire-level activation-transfer contracts:
+| Contract | Payload | Bytes authenticated by the receiver |
+| --- | --- | --- |
+| W0 | FP32 | Exact floating-point bytes |
+| W1 | INT8 | Received integer codes before decoding |
+| W2 | FP32 | A lossy encoding of received floats before any precision conversion |
 
-- **Float forwarding:** Receivers encode and hash received float tensors.
-- **Transmitted codes:** Receivers hash exact wire-level integer codes prior to decoding, eliminating intermediate within-cell float substitution freedom.
+- **Figure 4.** The main proxy grid and MLP topology records used an earlier recursive implementation and an offline comparator with a reference execution. The ViT supplement and five-hop topology spot checks use proof verification.
+- **C6.** With F2 and W2, 69 of 96 initially correct inputs yielded accepted errors at the first boundary. The separate clean check enabled W1 at one boundary at a time with W0 elsewhere. All 96 images were accepted and correct in each clean check. These measurements have different endpoints.
+- **C5.** With W1 on all output edges, S and F2 accepted all 10,000 images and returned identical predictions. Relative to Plain, 84 predictions changed and accuracy moved from 84.17% to 84.16%. Test images influenced checkpoint and stride selection for this custom six-block CIFAR ResNet. These are descriptive paired results. [Model card](spac/assets/model_card.json) · [Per-image predictions](results/rq3_encoding_contract/replication_20261225/w1_paired.csv)
+- **C7.** The original and repeated comparisons of two independent executions gave different code-match counts. Actual mixed-stack forwarding accepted 300/300 inputs in each W1 and W2 arm under each scheme. **C8** separately probes receiver precision conversion.
+- **Timing.** The [primary grid](results/rq4_overhead_ops/generation_20261225/) measures 0.23–1.26 ms of extra proof generation on a single host without TCP. Final verification costs another 0.076–0.179 ms. The three-host runs carried FP32 and used INT8 or FP16 for digests. A [paired CPU study](results/rq4_overhead_ops/paired_contracts_20261225/) includes verification and records tensor payload sizes.
 
-### Scope Boundaries
+## Quick check
 
-SPAC guarantees **path-participation authentication (PPA)** and **cross-hop encoded-digest consistency**. It does *not* by itself provide computational correctness verification for compromised hops (CCV; requires complementary ZK/verifiable computation), runtime code/model integrity without a hardware root of trust (requires TA-4 TEE/measured boot), software key side-channel resistance, semantic safety of compromised outputs, or security under verifier compromise.
-
-## Repository Structure
-
-```text
-.
-├── src/                               # Primary SPAC protocol library
-│   ├── protocol/                      # Session, encoding, measurement, chain state, transport
-│   ├── models/                        # MLP, Split ResNet-18, ViT, Small-CNN, SNN-MLP shards
-│   ├── attacks/                       # Proxy, topology, replay, order-splicing, AIA attacks
-│   ├── baselines/                     # Baselines A/B/E, ablations, Ed25519 signature mode
-│   └── config.py                      # Shared constants and defaults
-├── spac/                              # Frozen verification implementation (b5_r2, b3_c5–c8)
-│   ├── protocol/                      # Chain, crypto, encoding, independent judge
-│   ├── models/                        # SplitResNet loader
-│   ├── schemes/                       # Baseline configurations
-│   ├── assets/model_card.json         # Checkpoint SHA-256 & empirical stride record
-│   └── tests/                         # Clause grid, mixed-stack, within-cell, W1-gate runners
-├── experiments/                       # Experiment runners (RQ1–RQ4 + SNN prototype)
-│   ├── common/                        # Fixed-cell / near-boundary quantization helpers
-│   └── supplementary/                 # Self-contained Baseline B/C/E & CIFAR-10 ViT sweeps
-├── assets/checkpoints/                # Trained CIFAR-10 checkpoints (9.1 MB total)
-│   ├── resnet/cifar10_resnet.pt       # Split ResNet-18 (84.17% top-1)
-│   └── vit/cifar10_vit.pt             # ViT (CIFAR-10)
-├── tests/                             # Unit and regression tests
-├── scripts/
-│   ├── reproduce_all_figures.py       # Regenerate all 4 quantitative paper figures
-│   └── gen_exp12_figure.py            # Regenerate ASR–delta figure only
-├── data/
-│   └── README.md                      # CIFAR-10 download instructions
-├── results/                           # Curated CSV/JSON/MD artifacts organized by RQ
-│   ├── rq1_path_compliance/
-│   ├── rq2_binding_collusion/
-│   ├── rq3_encoding_contract/
-│   ├── rq4_overhead_ops/
-│   └── figures/
-├── README.md                          # Chinese README (中文说明)
-├── README.en.md                       # English README (this file)
-├── REPRODUCIBILITY.md                 # Paper table/figure → artifact & command mapping
-├── LICENSE                            # MIT + No Capture License (MITNC-1.1)
-├── pyproject.toml
-└── requirements.txt
-```
-
-## Quick Start
-
-### Environment
-
-- Python `>= 3.10`
-- PyTorch `>= 2.0` (CUDA recommended for ResNet-18 / ViT sweeps; CPU works for tests and small runs)
+Use Python 3.10 or later from the repository root. Unit tests and figure regeneration require no external dataset.
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+python -m pytest -q
+python scripts/reproduce_all_figures.py --sync-site
 ```
 
-### 1. Run Unit Tests
+The [generator](scripts/reproduce_all_figures.py) reads the four RQ archives under `results/`, writes Figures 4–8 to `results/figures/` and optionally updates the four SVGs and one PNG used by GitHub Pages. Figure 8 retains the historical filename `figure9_m5_real_chain`.
+
+## Clean numerical runs
+
+Prepare the training and test splits using the [data instructions](data/README.md). Repeat the following sequence with `--scheme f2` for the control.
 
 ```bash
-pytest
+python spac/tests/b3_c5_numeric.py --device cpu --scheme s
+python spac/tests/b3_c5_w1gate.py --full --scheme s
+python spac/tests/b3_c7_mixedstack.py --device cuda:0 --scheme s
+python spac/tests/b3_c8_nearfrr.py --device cuda:0 --scheme s
 ```
 
-### 2. Regenerate All Quantitative Figures from Archived Results
+The first two commands run on CPU. W1 needs the complete calibration from the first command and defaults to 1,000 examples without `--full`. The last two commands require a CUDA PyTorch build. Results are separated by scheme under `refine-logs/`. `python scripts/measure_generation.py --out refine-logs/generation` repeats the five-seed timing grid without a dataset. The paired CPU comparison can run independently with archived calibration using `python scripts/benchmark_contracts.py --out refine-logs/paired-cpu`. See the [guide](REPRODUCIBILITY.md) for inputs, archived runs and measurement boundaries.
 
-```bash
-python scripts/reproduce_all_figures.py
-```
+## Layout
 
-Writes `figure_exp12_asr_delta`, `figure_continuity`, `figure_encoding`, and `figure_overhead` (PDF + PNG) into `results/figures/`.
-
-### 3. Re-Run Key Experiments
-
-```bash
-# Baseline B / C-1 / C-2 / E / SPAC comparison (MLP, N=5, 5 seeds x 64 = 320; no dataset needed)
-python experiments/supplementary/run_baseline_c_eval.py
-
-# Three-hop SNN-MLP prototype (no dataset needed)
-python experiments/m0_snn_method_c_smoke.py
-
-# Bounded quantization stress test matching Remark 1 (no dataset needed)
-python experiments/exp3_stress_v2.py
-
-# Real CIFAR-10 ViT 4-attack x 7-delta proxy sweep (requires data/cifar10/)
-python experiments/supplementary/run_exp1_vit_full.py
-
-# Frozen verification suite (requires data/cifar10/ and assets/checkpoints/)
-python spac/tests/b5_r2_factor.py
-python spac/tests/b3_c7_mixedstack.py
-python spac/tests/b3_c6_same_encoding.py
-python spac/tests/b3_c5_w1gate.py
-```
-
-Official five-seed set across multi-seed experiments: `{42, 52, 62, 72, 82}`. Zero-event cells report the one-sided 95% Clopper–Pearson upper bound $1 - 0.05^{1/n}$.
-
-## Reproducibility Notes & Known Limitations
-
-- **CIFAR-10 dataset:** Excluded (~178 MB) to keep the repository lightweight; download once via `data/README.md`.
-- **Output directory note:** Primary scripts in `experiments/` default to writing into flat `results/` (e.g., `results/exp4_overhead.csv`), while archived artifacts are organized under `results/rq1_...` through `results/rq4_...` so fresh runs do not overwrite archived summaries. Scripts in `spac/tests/` write under `refine-logs/`.
-- **Cross-host timings:** Multi-host scripts (`experiments/m5_remote_batch.py`) replace lab-specific IPs and paths with placeholders (`<user@gpu-worker-host>`, `<REMOTE_REPO_DIR>`). Absolute millisecond latencies depend on hardware; archived cross-host results validate `4070TiS -> 4090D -> DaVinci Mini (CPU mode)` software-stack compatibility (native Ascend NPU/CANN execution is future work).
-- **Checkpoint provenance disclosure:** See `spac/assets/model_card.json` — the included ResNet-18 checkpoint was selected by best accuracy on the CIFAR-10 test set (`84.17%`), so absolute accuracy is reported only to compare paired transfer contracts (`84.17%` vs. `84.16%`).
+| Path | Contents |
+| --- | --- |
+| [src](src/) | Primary protocol, models, transport and baselines |
+| [spac](spac/) | Second implementation, trained-model loader, numerical tests and model card |
+| [assets/checkpoints](assets/checkpoints/) | CIFAR-10 checkpoints. The primary proxy and latency grids and supplementary ViT sweep use seeded weights |
+| [experiments](experiments/) | Experiment runners. Some supplementary scripts write into the archive, so use a separate checkout for fresh runs |
+| [results](results/) | Original records by research question, replications and figures |
+| [site-assets](site-assets/) | Project site with a simplified three-hop teaching model |
 
 ## License
 
 This repository is licensed under the **MIT + No Capture License (`MITNC-1.1`)** — see [`LICENSE`](LICENSE) and the upstream license project at <https://github.com/the-shop/mitnc> (SPDX identifier: `LicenseRef-MITNC-1.1`).
-
-## Citation
-
-Citation details (BibTeX) will be updated upon publication.

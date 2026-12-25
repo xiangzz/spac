@@ -46,13 +46,15 @@
         <div class="affiliations">1. 浙大城市学院 Hangzhou City University<br>2. 浙江大学 Zhejiang University<br>3. Karlstad University / Queen's University Belfast<br><sup>*</sup>通讯作者 Binbin Zhou (bbzhou@hzcu.edu.cn)</div>
       </div>
     </div>
-    <p class="hero-lead">把神经网络切给独立管理的 $N$ 台边缘与云节点接力推理时，每一跳传的是被非线性变换过的高维激活，而不是不变报文。<strong>SPAC</strong> 把设备身份、注册分片声明与跨跳编码摘要锁进同一个新鲜会话证明，验证者不重跑推理即可审计路径；显式的双激活传输契约则消除了中间链路的 same-bin（同格）替换面。</p>
+    <p class="hero-lead">服务编排器把模型拆给多个节点时，怎样核对每次请求由谁参与、按什么顺序交接？<strong>SPAC</strong> 把设备身份、注册分片声明和相邻激活摘要绑定到一个新鲜会话。验证者无需重跑推理就能审计记录。若在解码前认证传输的整数码，中间链路就没有可单独改动的格内浮点值。证明不保证被控节点正确执行模型。</p>
     <div class="hero-cta">
       <a class="btn btn-primary" href="#lab">打开协议与攻击实验室</a>
       <button class="btn" type="button" data-copy-bib>复制 BibTeX</button>
       <button class="btn" type="button" id="toggleEnAbstract">展开英文摘要</button>
+      <a class="btn" href="https://github.com/xiangzz/spac/tree/tnsm-p0-20261225">查看代码</a>
+      <a class="btn" href="https://github.com/xiangzz/spac/blob/tnsm-p0-20261225/REPRODUCIBILITY.md">复现实验与图表</a>
     </div>
-    <div id="enAbstractBox" class="card" style="display:none;">Distributed neural inference executes ordered model shards across independently managed edge and cloud nodes, forming an inference service chain whose intermediate payloads are transformed high-dimensional activations rather than immutable network packets. We present SPAC (Session-bound Path Authentication Chain), which binds device identities, ordered hop records, registered shard claims, and cross-hop encoded-activation continuity into a single session-bound proof. Under an adaptive $k$-of-$N$ corruption model ($k &lt; N$), fresh false attribution of honest-node participation reduces to MAC unforgeability and collision bounds. SPAC rejects all tested proxy-substitution, topology-tampering, and digest-inconsistent injection submissions with $0.65\text{--}2.56\,\mathrm{ms}$ added latency. Optimized within-cell float substitutions induce harmful misclassifications on $69/96$ ($71.9\%$) early-edge ResNet samples under float forwarding, whereas authenticating transmitted integer codes eliminates this surface with an accuracy difference of $0.01$ pp.</div>
+    <div id="enAbstractBox" class="card" style="display:none;">Distributed inference routes each request through model shards on independently managed nodes. Service operators need evidence of ordered participation and consistent transfers without replaying inference. SPAC binds a fresh session, device identities, registered shard claims and adjacent activation digests into an ordered proof. We bound fresh false attribution to honest nodes under adaptive corruption with at least one honest node and no honest signing queries for the challenge session. The transfer contract specifies whether receivers authenticate a lossy encoding of forwarded floats or the exact integer codes they receive. In a predecessor-tag control, within-cell substitutions caused accepted misclassifications on 69 of 96 initially correct inputs at an early residual-network boundary. On 10,000 CIFAR-10 images previously used for model selection, integer-code forwarding changed 84 predictions and reduced accuracy by 0.01 percentage points. On the primary single-host MLP and ResNet grid, proof generation added 0.23–1.26 ms before verification. In a paired CPU test, integer codes reduced intermediate tensor bytes by 75% with nine prediction changes per 1,000 inputs. A three-host experiment separately demonstrated interoperability with float transport. SPAC supports route auditing while leaving the computational correctness of compromised nodes to complementary mechanisms.</div>
 
     <div class="specimen" id="heroSpecimen">
       <div class="specimen-bar">
@@ -122,24 +124,24 @@
       </div>
       <div class="measure-strip">
         <div class="measure-cell">
-          <div class="measure-label">路径与代理攻击放行率 FAR</div>
+          <div class="measure-label">离线参考检查 · 代理单格 FAR</div>
           <div class="measure-value">0<span class="unit">/ 1,000</span></div>
-          <div class="measure-note">单侧 95% Clopper–Pearson 上界 0.30%（n=320 时 0.93%）</div>
+          <div class="measure-note">每格 5 × 200 次，单侧 95% 上界 0.30%</div>
         </div>
         <div class="measure-cell">
-          <div class="measure-label">主网格额外认证延迟 ΔT</div>
-          <div class="measure-value">0.65–2.56<span class="unit">ms</span></div>
-          <div class="measure-note">原始密码学字段 128N B，证明体积随链长线性增长</div>
+          <div class="measure-label">单机证明生成增量 ΔT</div>
+          <div class="measure-value">0.23–1.26<span class="unit">ms</span></div>
+          <div class="measure-note">单机串行，最终验证另需 0.076–0.179 ms</div>
         </div>
         <div class="measure-cell">
-          <div class="measure-label">早期边界 same-bin 有害样本</div>
-          <div class="measure-value">69/96 → 0<span class="unit">/96</span></div>
-          <div class="measure-note">float forwarding 下 71.9% 有害翻转，传整数码后消除</div>
+          <div class="measure-label">F2 · W2 首边界有害事件</div>
+          <div class="measure-value">69<span class="unit">/96</span></div>
+          <div class="measure-note">原预测正确的 96 张中，50 步和 200 步均有 69 张验收通过但误分类</div>
         </div>
         <div class="measure-cell">
-          <div class="measure-label">传整数码的精度代价</div>
-          <div class="measure-value">0.01<span class="unit">pp</span></div>
-          <div class="measure-note">10,000 张 CIFAR-10：84.17% → 84.16%，全部通过验证</div>
+          <div class="measure-label">W1 配对准确率变化</div>
+          <div class="measure-value">−0.01<span class="unit">pp</span></div>
+          <div class="measure-note">10,000 张参与选模的图像中有 84 张预测改变。S 和 F2 的结果相同</div>
         </div>
       </div>
     </div>
@@ -203,7 +205,7 @@
         <div class="card">
           <span class="num-badge">3</span>
           <h4>数值漂移与 same-bin 替换</h4>
-          <p style="font-size:14px;color:var(--ink-soft);margin:0;">接收端转精度/重新量化后再哈希会让诚实流量误报；反过来，$E_a(a')=E_a(a)$ 意味着不同浮点落入同一量化格——梯度优化可在此自由度内翻转分类。</p>
+          <p style="font-size:14px;color:var(--ink-soft);margin:0;">接收端转精度后再编码可能引入码值差异。另一方面，$E_a(a')=E_a(a)$ 意味着不同浮点落入同一量化格——梯度优化可在此自由度内翻转分类。</p>
         </div>
       </div>
 
@@ -226,8 +228,8 @@
               <th>失效模式</th>
               <th>输出检查 / 末端 HMAC</th>
               <th>CRA / 无链逐跳 MAC</th>
-              <th>SPAC (float forwarding)</th>
-              <th>SPAC (transmitted codes)</th>
+              <th>浮点转发 W2</th>
+              <th>整数码转发 W1</th>
             </tr>
           </thead>
           <tbody>
@@ -249,8 +251,15 @@
               <td>same-bin 浮点替换（$E_a(a')=E_a(a)$）</td>
               <td><span class="tag tag-bad">漏检</span></td>
               <td><span class="tag tag-neutral">未涉及</span></td>
-              <td><span class="tag tag-warn">残余风险</span> <span style="font-size:12px;">早期最高 71.9%</span></td>
-              <td><span class="tag tag-ok">中间链路消除</span> <span style="font-size:12px;">0/96 有害事件</span></td>
+              <td><span class="tag tag-warn">F2 · 首边界 69/96</span> 通过且误分类</td>
+              <td>中间链路只传整数码，接收端先验码再解码</td>
+            </tr>
+            <tr>
+              <td>F2 干净配对检查</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+              <td><span class="tag tag-ok">每个边界 96/96</span> 通过且正确。每次仅一处 W1，其余 W0</td>
             </tr>
             <tr>
               <td>混合精度数值栈处理</td>
@@ -267,15 +276,15 @@
       <div class="grid-3">
         <div class="card card-flat">
           <h4>1. 会话绑定的推理链保障</h4>
-          <p style="font-size:14px;color:var(--ink-soft);margin:0;">在显式运维信任分层（TA-3 声明绑定 / TA-4 硬件背书）与自适应 $k &lt; N$ 腐化博弈下形式化定义路径参与认证（PPA）；新鲜假归因优势可归约到 nonce/哈希碰撞界与多用户 MAC 不可伪造性。</p>
+          <p style="font-size:14px;color:var(--ink-soft);margin:0;">在自适应 $k &lt; N$ 腐化模型下，挑战会话不允许向诚实节点查询标签。新鲜会话中的诚实节点虚假归因受碰撞概率与多用户 MAC 不可伪造性约束。TA-3 只绑定注册声明，TA-4 另需硬件背书。</p>
         </div>
         <div class="card card-flat">
           <h4>2. 显式传输契约与同格风险揭示</h4>
-          <p style="font-size:14px;color:var(--ink-soft);margin:0;">在协议契约层区分 float forwarding 与 transmitted-code authentication；实证揭示 Split ResNet-18 上优化的 same-bin 浮点替换，并证明传整数码几乎零代价消除该攻击面。</p>
+          <p style="font-size:14px;color:var(--ink-soft);margin:0;">区分浮点传输和整数码传输。定制 CIFAR ResNet 上的 F2 实验记录了同格浮点替换风险。另用干净输入单独测量 W1 整数码的预测变化与验收结果。</p>
         </div>
         <div class="card card-flat">
           <h4>3. 安全、互操作与运维评估</h4>
-          <p style="font-size:14px;color:var(--ink-soft);margin:0;">覆盖 MLP、ResNet-18、ViT 的代理/路由/注入、子句消融、混合算术栈、PGD 同格优化、延迟带宽、并发、故障恢复与三主机异构软件栈实测。</p>
+          <p style="font-size:14px;color:var(--ink-soft);margin:0;">在多种模型上检查路径、相邻摘要和认证开销。分别测量跨数值栈编码一致性、实际转发验收、单机证明生成和三主机 FP32 传输。</p>
         </div>
       </div>
     </section>
@@ -558,11 +567,11 @@
       <div class="sec-eyebrow">可交互验证：浏览器内真实计算 SHA-256 与 HMAC-SHA256</div>
       <h2 class="sec-title">6. 交互式协议与攻击实验室（浏览器内真实哈希计算）</h2>
       <p class="sec-lead">
-        选择攻击场景、传输契约或信任层级，下方会使用<strong>真实的 SHA-256 与 HMAC-SHA256</strong> 在本地计算 $sid, z_0, u_i, v_i, m_i, t_i, z_i$，并严格按 Algorithm 1 逐行执行验证，直观看到<strong>具体是哪一条子句拦截了攻击</strong>（或为什么按设计放行）。
+        选择传输契约和场景，查看简化三跳模型中的会话、摘要与标签。浏览器在本地计算 SHA-256 与 HMAC-SHA256，并按论文的验收步骤展示检查结果。
       </p>
 
       <div class="callout" style="font-size:13px;margin-bottom:16px;">
-        <strong>教学模型说明：</strong>为在浏览器中同步演示密码学绑定机制，三跳分片 $F_1, F_2, F_3$ 使用简化的 8 维仿射映射，量化编码取 $E_a(x)=\mathrm{round}(8x)$（步长 $\Delta=1/8$），非 ResNet-18 实测张量；分类翻转示例用固定线性 logits 头精确求解盒约束最优解来演示 same-bin 机制（保持 $E_a(a_1')=E_a(a_1)$ 严格成立）。引用的 $69/96$、$0/320$ 等统计数字均来自论文真实实验。
+        <strong>教学模型</strong>使用 8 维仿射映射与 $E_a(x)=\mathrm{round}(8x)$。浏览器的预测和计时仅用于说明机制。下方<a href="#rq3">定量结果</a>来自独立的 Python 实验，使用定制 CIFAR ResNet。
       </div>
 
       <div class="lab-shell">
@@ -728,68 +737,70 @@
     <section class="content-section" id="experiments">
       <div class="sec-eyebrow">对应论文 §5 实验评估</div>
       <h2 class="sec-title">8. 实验评估：四个研究问题与负面对照</h2>
-      <p class="sec-lead">实验围绕 RQ1（路径合规）、RQ2（绑定归因）、RQ3（编码契约）与 RQ4（系统开销与运维）展开，并以两组负面对照闭环检验安全边界。</p>
+      <p class="sec-lead">路径与绑定测试检验规则，训练模型用于测量编码后的预测变化。<a href="https://github.com/xiangzz/spac/blob/tnsm-p0-20261225/REPRODUCIBILITY.md">复现指南</a>逐图列出了模型、输入、方案、原始记录和计时边界。</p>
 
       <div class="grid-3">
         <div class="card card-flat">
           <span class="tag tag-indigo">MLP</span>
           <h4 style="margin-top:8px;">合成向量分类</h4>
-          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">激活维度 $[1,64]\text{--}[1,128]$，$\max(6, N)$ 个前馈块。链长 $N \in \{3, 5, 10\}$。</p>
+          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">主网格使用种子初始化的权重与合成输入。MLP 有 $\max(6,N)$ 个前馈块。另一个序列 Transformer 用于部分结构测试。链长 $N \in \{3,5,10\}$。</p>
         </div>
         <div class="card card-flat">
-          <span class="tag tag-indigo">Split ResNet-18</span>
-          <h4 style="margin-top:8px;">CIFAR-10 · top-1 84.17%</h4>
-          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">五段切分 <code>stem → stage1 → stage2 → stage3 → head</code>；边界张量 $[1,16,32,32] \to [1,32,16,16] \to [1,64,8,8] \to [1,128,4,4] \to [1,10]$。</p>
+          <span class="tag tag-indigo">定制 CIFAR ResNet</span>
+          <h4 style="margin-top:8px;">3 个阶段 · 6 个 BasicBlock</h4>
+          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">主网格用随机初始化。$N=5$ 的实际输出依次为 $[1,16,32,32]$、$[1,64,8,8]$、$[1,128,4,4]$、$[1,128,1,1]$ 和 $[1,10]$。训练权重的三跳切分见 <a href="#rq3">RQ3</a>。</p>
         </div>
         <div class="card card-flat">
           <span class="tag tag-indigo">ViT / ViT-base</span>
-          <h4 style="margin-top:8px;">CIFAR-10 · top-1 62.14%</h4>
-          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">patch 4、维度 64、6 块、4 头，token 激活 $[1,64,64] \to [1,65,64]$。另有 ViT-base 形状微基准（$224\times224$、维 768、12 块）单测大张量开销。</p>
+          <h4 style="margin-top:8px;">CIFAR-10 图像 · 种子初始化</h4>
+          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">ViT 有 6 个编码块，4 个头，维度 64。模型共 9 个组件，$N=10$ 时末跳仅转发。代理扫描和注入测试使用随机初始化权重。ViT-base 另作大张量形状微基准。</p>
         </div>
       </div>
 
       <div class="card card-flat">
         <h4>基线、攻击类别与统计规范</h4>
         <ul class="clean-list" style="font-size:13.8px;margin-bottom:10px;">
+          <li><strong>协议与输入</strong>　主实现 S 绑定递归状态 $z_{i-1}$，对照 F2 绑定前一标签 $t_{i-1}$。图 4(a)(b) 用早期递归实现及参考执行。图 4(c)、5(a)、7、8 使用主实现。图 5(b) 合并多个变体。图 6(a) 对照归档与复跑，图 6(b) 仅来自 F2。主代理和单机计时使用合成数据，ResNet 与 ViT 的注入检查使用真实图像和种子初始化权重。</li>
+          <li><strong>传输对象</strong>　W0 认证原始 FP32 字节，W1 在解码前认证收到的整数码，W2 转发浮点并认证其有损编码。C5–C8 使用训练过的三跳残差模型。测试集用于选择检查点，前 1,000 张还用于检查步长。</li>
           <li><strong>Baselines</strong>：A（仅输出距离 $\|y-y_{\mathrm{ref}}\|_p \le \delta$）；B（末端 $\mathrm{HMAC}_K(sid\|y)$ + 与参考输出比对）；C-1（独立逐跳 HMAC，无 $z_i$，保留 $v_{i-1}=u_i$）；C-2（无 $z_i$ 且无 $v_{i-1}=u_i$）；E（CRA 风格设备/固件注册校验，不管激活连续性）。辅助 RSA-PSS 模拟引用实现 Baseline D 在正文中省略。</li>
           <li><strong>激活注入 AIA</strong>：AIA-1（honest 节点间替换）、AIA-2（跨至少一个 honest 边界注入）、AIA-3（在可能被控前驱之后注入导致下游摘要不一致）；AIA-4（全被控连续子链重算自洽序列）专用于范围负对照。</li>
-          <li><strong>指标</strong>：<code>ASR</code> 为 Baseline A 输出接受率；<code>FAR</code> 为 SPAC 攻击放行率；<code>AIR</code> 为改变输出时的注入接受率；<code>QMatch</code> 为编码完全一致率；<code>FRR</code> 在编码压力测试中统计诚实样本被拒或编码失配。</li>
-          <li><strong>统计规范</strong>：固定五种子 $\{42, 52, 62, 72, 82\}$；主网格代理/拓扑 $n=1000$，其余多为 $n=320$（每种子 64 个）。零事件单侧 95% Clopper–Pearson 上界 $1-0.05^{1/n}$：$n=1000 \to \mathbf{0.30\%}$，$n=320 \to \mathbf{0.93\%}$，$n=160 \to \mathbf{1.85\%}$，$n=40 \to \mathbf{7.22\%}$。平台为共享 LAN 测试床（4070TiS PC、4090D server、DaVinci Mini CPU 模式），batch size 1，换行分隔 TCP 上的规范 JSON 证明消息。</li>
+          <li><strong>指标</strong>　ASR 是基线 A 的输出接受率，FAR 是攻击放行率，AIR 是改变输出时的注入接受率。QMatch 比较编码，实际转发 FRR 统计合法请求被拒的比例。独立前向和接收端转换另计码值失配。</li>
+          <li><strong>统计</strong>　主网格使用种子 $\{42,52,62,72,82\}$。零事件单侧 95% Clopper–Pearson 上界为 $1-0.05^{1/n}$。$n=1000,320,300,160,96,40$ 时依次约为 0.30%、0.93%、0.99%、1.85%、3.07%、7.22%。重复配置仅表示逻辑覆盖。</li>
         </ul>
       </div>
 
       <!-- RQ1 -->
       <h3 class="sub-title" id="rq1" style="scroll-margin-top:90px;">RQ1：路径合规与路由篡改检测</h3>
-      <p style="font-size:14.5px;">完整模型替代（oracle full-model proxy）在<strong>所有模型和链长</strong>上都以 $\mathrm{ASR}=1.0$ 骗过 Baseline A，直接印证 Observation 1。较弱代理（random、distilled、query-adaptive）随容差 $\delta$ 放宽而绕过输出检查；在真实 CIFAR-10 ViT 上，random proxy 因输出偏差大，在 $\delta \le 1.0$ 全程 $\mathrm{ASR}=0$。而 <strong>SPAC 在所有覆盖的代理与路由提交上 FAR 全部为 0</strong>。</p>
+      <p style="font-size:14.5px;">完整模型代理在各组都通过仅比较输出的基线 A。其他代理的通过率随模型和容差而变。<strong>历史主扫描与 MLP 拓扑检查</strong>用参考执行所得的输出编码和末端状态判定。<strong>ViT 补充扫描和五跳拓扑抽检</strong>使用无需参考执行的证明验证。两类检查各自的统计见表 3。</p>
 
       <figure class="figure-card">
         <div class="figure-canvas" tabindex="0" role="button" aria-label="放大查看 Fig. 4">
-          <img src="site-assets/figure_exp12_asr_delta.svg" alt="ASR versus tolerance delta curves for four proxy attacks" loading="lazy" width="438" height="136">
+          <img src="site-assets/figure_exp12_asr_delta.svg" alt="ASR versus tolerance delta curves for four proxy attacks" loading="lazy" width="438" height="137">
           <span class="figure-zoom-hint">矢量原图 · 点击放大</span>
         </div>
         <figcaption class="figure-caption">
-          <strong>Fig. 4　四种代理攻击的 ASR–$\delta$ 曲线 ($N=5$，五种子)。</strong>(a)(b) 来自 252 格 MLP/ResNet/legacy 扫描（每种子 $n=64$，<strong>全部 252 格 FAR=0</strong>）；(c) 真实 CIFAR-10 ViT 扫描（4 攻击 × 7 容差，每格 $n=320$，FAR=$0/320$，单侧 95% UB $0.93\%$）。朱红色 full-model substitute 始终 $\mathrm{ASR}=1$；浅蓝（random）、橙（distilled）、绿（query-adaptive）随 $\delta$ 放宽而通过 Baseline A。
+          <strong>Fig. 4　四种代理的 ASR–$\delta$ 曲线，$N=5$。</strong> (a)(b) 主扫描含 MLP、ResNet 和序列 Transformer，共 252 格，每格 $5\times200=1000$，参考检查的 FAR 均为 0/1000，单侧 95% 上界 0.30%。(c) ViT 扫描有 28 格，每格 $5\times64=320$，FAR 均为 0/320，上界 0.93%。完整模型代理在全部展示条件下均通过基线 A。
         </figcaption>
       </figure>
 
       <div class="table-wrap">
-        <div class="table-caption-bar"><span><strong>Table III</strong>　Baseline A 的 ASR 与 SPAC 的 FAR / 上界</span><span>种子集 {42, 52, 62, 72, 82}</span></div>
+        <div class="table-caption-bar"><span><strong>Table III</strong>　输出基线与两种检查方式的结果</span><span>种子集 {42, 52, 62, 72, 82}</span></div>
         <table class="booktabs">
-          <thead><tr><th>攻击族 / 场景</th><th>模型</th><th>$N$</th><th class="num">$n$</th><th class="ctr">ASR (A)</th><th class="ctr">SPAC FAR / 95% UB</th></tr></thead>
+          <thead><tr><th>攻击族 / 场景</th><th>模型</th><th>$N$</th><th class="num">$n$</th><th class="ctr">ASR (A)</th><th class="ctr">各自 FAR / 95% UB</th></tr></thead>
           <tbody>
             <tr><td rowspan="3"><em>full-model proxy</em>（最强代理，$\delta = 10^{-3}$）</td><td>MLP</td><td>3, 10</td><td class="num">1000</td><td class="ctr"><span class="tag tag-bad">1.000</span></td><td class="ctr"><span class="tag tag-ok">0/1000 · UB 0.003</span></td></tr>
-            <tr><td>ResNet-18</td><td>3, 10</td><td class="num">1000</td><td class="ctr"><span class="tag tag-bad">1.000</span></td><td class="ctr"><span class="tag tag-ok">0/1000 · UB 0.003</span></td></tr>
-            <tr><td>ViT</td><td>5, 10</td><td class="num">320</td><td class="ctr"><span class="tag tag-bad">1.000</span></td><td class="ctr"><span class="tag tag-ok">0/320 · UB 0.009</span></td></tr>
+            <tr><td>ResNet</td><td>3, 10</td><td class="num">1000</td><td class="ctr"><span class="tag tag-bad">1.000</span></td><td class="ctr"><span class="tag tag-ok">0/1000 · UB 0.003</span></td></tr>
+            <tr><td>ViT</td><td>5, 10</td><td class="num">320</td><td class="ctr"><span class="tag tag-bad">1.000</span></td><td class="ctr"><span class="tag tag-ok">0/320 · UB 0.0093</span></td></tr>
             <tr><td><code>skip_node</code> / <code>swap_order</code>（MLP）</td><td>MLP</td><td>3, 5, 10</td><td class="num">1000</td><td class="ctr">—</td><td class="ctr"><span class="tag tag-ok">0/1000 · UB 0.003</span></td></tr>
             <tr><td><code>replace_node</code> / <code>inject_params</code>（MLP）</td><td>MLP</td><td>3, 5, 10</td><td class="num">1000</td><td class="ctr">—</td><td class="ctr"><span class="tag tag-ok">0/1000 · UB 0.003</span></td></tr>
           </tbody>
         </table>
       </div>
-      <p style="font-size:13px;color:var(--muted);">补充：ResNet-18 与 ViT 在 $N=5$ 的拓扑抽检（$n=320$）同样全部 FAR=0（UB 0.93%）。</p>
+      <p style="font-size:13px;color:var(--muted);">表中 MLP、ResNet 主扫描和 MLP 拓扑使用参考检查，ViT 使用证明验证。ResNet 与 ViT 在 $N=5$ 的拓扑抽检（$n=320$）同样全部 FAR=0（UB 0.93%）。</p>
 
       <!-- RQ2 -->
       <h3 class="sub-title" id="rq2" style="scroll-margin-top:90px;">RQ2：绑定归因、子句消融与 $k$-合谋鲁棒性</h3>
-      <p style="font-size:14.5px;">在 AIA-1 至 AIA-3（三个架构、hop 2–4、强度 $0.05\text{--}0.50$）上，CRA 基线（Baseline E）放行<strong>所有</strong>注入（$\mathrm{AIR}=1.0$），SPAC 全部拒绝（每格 $0/320$，UB 0.93%）。图 5(a) 汇总了 4 个 MLP、9 个 ResNet-18 和 9 个 ViT 配置；图 5(b) 展示 5,184 次子句级因子网格。</p>
+      <p style="font-size:14.5px;">图 5(a) 的 22 个配置各测 $5\times64=320$ 次。MLP 覆盖第 2 跳、强度 0.05–0.50 的 4 格。ResNet 和 ViT 分别覆盖第 2–4 跳、强度 0.05–0.20 的 9 格。仅核对注册信息的简化基线 E 放行全部受测注入，SPAC 各格放行 0/320，单侧 95% 上界为 0.93%。</p>
 
       <figure class="figure-card">
         <div class="figure-canvas" tabindex="0" role="button" aria-label="放大查看 Fig. 5">
@@ -797,13 +808,13 @@
           <span class="figure-zoom-hint">矢量原图 · 点击放大</span>
         </div>
         <figcaption class="figure-caption">
-          <strong>Fig. 5　连续性绑定与较弱验证机制的对比。</strong>(a) 4 MLP / 9 ResNet-18 / 9 ViT 配置上 CRA 与 SPAC 的注入接受率（每格 $n=320$，SPAC 全为 0，UB 0.93%）；(b) 5,184 次提交的子句级因子网格：去掉 $v_{i-1}=u_i$ 放行全部 $288/288$ 篡改载荷，保留则拒绝全部 $288/288$；独立逐跳认证放行 $192/192$ 逆序重签，链式构造为 $0/384$。<em>（该网格 8 个分层输入恰好都属 class 0，评估的是结构子句执行而非类别均衡精度。）</em>
+          <strong>Fig. 5　激活连续性与验证子句。</strong> (a) 三个架构上基线 E 与 SPAC 的注入接受率。(b) 在 8 张同属 class 0 的输入上重复提交 5,184 次。相邻摘要检查缺失及启用时分别放行 288/288 和 0/288。独立标签放行 192/192 次逆序重签，合并 F2 与 S 后为 0/384。该网格用于检查子句执行，不能据此估计两种方案的独立差异。
         </figcaption>
       </figure>
 
       <div class="table-wrap">
         <div class="table-caption-bar">
-          <span><strong>Table XII（附录 B）</strong>　中间基线对比：MLP, $N=5$, $n=320$</span>
+          <span><strong>Table XIII（附录 B）</strong>　中间基线对比：MLP, $N=5$, $n=320$</span>
           <div class="seg-group">
             <button type="button" class="seg-btn" id="blViewRatio" aria-pressed="true">显示原始计数</button>
             <button type="button" class="seg-btn" id="blViewStatus" aria-pressed="false">显示拦截/放行语义</button>
@@ -821,7 +832,7 @@
           </tbody>
         </table>
       </div>
-      <p style="font-size:12.5px;color:var(--muted);">注：Baseline B 校验 $\mathrm{HMAC}_{K_N}(sid\|E_a(y))$ 并与参考输出 $y_{\mathrm{ref}}$ 比对；在线审计若无 $y_{\mathrm{ref}}$，改变输出的篡改也会通过。零事件攻击格的单侧 95% UB 均为 $0.009$。</p>
+      <p style="font-size:12.5px;color:var(--muted);">注：Baseline B 校验 $\mathrm{HMAC}_{K_N}(sid\|E_a(y))$ 并与参考输出 $y_{\mathrm{ref}}$ 比对；在线审计若无 $y_{\mathrm{ref}}$，改变输出的篡改也会通过。零事件攻击格的单侧 95% UB 均为 $0.0093$。</p>
 
       <div class="grid-2">
         <div class="table-wrap" style="margin:0;">
@@ -829,10 +840,10 @@
           <table class="booktabs">
             <thead><tr><th>变体</th><th>目标攻击</th><th class="ctr">SPAC</th><th class="ctr">消融后</th></tr></thead>
             <tbody>
-              <tr class="ab-row" data-field="mu" style="cursor:pointer;" tabindex="0"><td><code>inject_params</code></td><td class="ctr">0/320</td><td class="ctr"><span class="tag tag-bad">1.0</span></td></tr>
-              <tr class="ab-row" data-field="sid" style="cursor:pointer;" tabindex="0"><td>跨会话重放</td><td class="ctr">0/320</td><td class="ctr"><span class="tag tag-bad">1.0</span></td></tr>
-              <tr class="ab-row" data-field="uv" style="cursor:pointer;" tabindex="0"><td>AIA ($s=0.2$)</td><td class="ctr">0/320</td><td class="ctr"><span class="tag tag-bad">1.0</span></td></tr>
-              <tr class="ab-row" data-field="z" style="cursor:pointer;" tabindex="0"><td><code>swap_order</code>（恒等链）</td><td class="ctr">0/320</td><td class="ctr"><span class="tag tag-bad">1.0</span></td></tr>
+              <tr class="ab-row" data-field="mu" style="cursor:pointer;" tabindex="0"><td>去掉 $\mu_i$</td><td><code>inject_params</code></td><td class="ctr">0/320</td><td class="ctr"><span class="tag tag-bad">1.0</span></td></tr>
+              <tr class="ab-row" data-field="sid" style="cursor:pointer;" tabindex="0"><td>去掉 $sid/\nu$</td><td>跨会话重放</td><td class="ctr">0/320</td><td class="ctr"><span class="tag tag-bad">1.0</span></td></tr>
+              <tr class="ab-row" data-field="uv" style="cursor:pointer;" tabindex="0"><td>去掉 $u_i/v_i$</td><td>AIA ($s=0.2$)</td><td class="ctr">0/320</td><td class="ctr"><span class="tag tag-bad">1.0</span></td></tr>
+              <tr class="ab-row" data-field="z" style="cursor:pointer;" tabindex="0"><td>去掉 $z_i$</td><td><code>swap_order</code>（恒等链）</td><td class="ctr">0/320</td><td class="ctr"><span class="tag tag-bad">1.0</span></td></tr>
               <tr><td>HMAC → Ed25519</td><td>良性推理（应通过）</td><td class="ctr">—</td><td class="ctr"><span class="tag tag-info">延迟 ×1.58–1.71</span></td></tr>
             </tbody>
           </table>
@@ -841,7 +852,7 @@
         <div class="card card-flat" style="margin:0;">
           <h4>合谋与 Ed25519 扩展</h4>
           <ul class="clean-list" style="font-size:13.8px;margin-bottom:0;">
-            <li><strong>324 个 $k$-合谋配置组</strong>全部零成功：覆盖模型 × $N\in\{3,5,10\}$ × $k=1\ldots N-1$ × 首/中/尾/非连续布局 × 密钥伪造与跳过 honest 节点两类攻击（每组 $n=320$，单组 UB 0.93%）。</li>
+            <li><strong>324 个 $k$-合谋配置组</strong>全部零成功：覆盖 MLP、ResNet、序列 Transformer × $N\in\{3,5,10\}$ × $k=1\ldots N-1$ × 首/中/尾/非连续布局 × 密钥伪造与跳过 honest 节点两类攻击（每组 $n=320$，单组 UB 0.93%）。</li>
             <li><strong>Ed25519 替换</strong>保持良性接受率 1.0，延迟增至 $1.58\text{--}1.71\times$，换取第三方/跨域无需持有设备密钥即可验签的能力。</li>
             <li>消融中 <code>w/o z_i</code> 的分片被实例化为 <code>nn.Identity()</code>，使逻辑重排下本地 $u_i/v_i$ 不变，单独隔离前驱链状态 $z_i$ 的作用。</li>
           </ul>
@@ -850,78 +861,93 @@
 
       <!-- RQ3 -->
       <h3 class="sub-title" id="rq3" style="scroll-margin-top:90px;">RQ3 · 编码互操作性与 same-bin 替换风险（核心发现）</h3>
-      <p style="font-size:14.5px;">以下 Split ResNet-18 实验中的 <strong>boundary / edge 1, 2, 3</strong> 指<strong>模型切分边界</strong>——分别是 <code>stem→stage1</code> 后（$[1,16,32,32]$）、<code>stage2</code> 后（$[1,64,8,8]$）与最终输出 logits（$[1,10]$），<strong>不是物理边缘设备</strong>。</p>
+      <p style="font-size:14.5px;">训练过的定制 CIFAR ResNet 按 $N=3$ 切分。边界 1 位于 stage 1 第一块后，输出 $[1,32,16,16]$。边界 2 位于 stage 3 第一块后，输出 $[1,128,4,4]$。末端输出为 $[1,10]$。三个张量各含 8,192、2,048、10 个元素。</p>
 
       <div class="grid-3">
         <div class="card card-flat">
           <h4>共享 CPU 数值栈</h4>
-          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">FP16、INT8、混合精度（维数 $\ge 3$ 用 INT8，其余 FP16）下 MLP 与 ResNet-18 的 <strong>QMatch 均为 1.0</strong>，FRR = 0/320（UB 0.93%，Table VI）。</p>
+          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">FP16、INT8、混合精度（维数 $\ge 3$ 用 INT8，其余 FP16）下 MLP 与 ResNet 的 <strong>QMatch 均为 1.0</strong>，FRR = 0/320（UB 0.93%，Table VI）。</p>
         </div>
         <div class="card card-flat">
-          <h4>混合栈转发 vs 各自重新量化</h4>
-          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">CUDA fp32 → CPU fp32 → CPU fp16 下，协议转发（all-W1 与 W2）接受 <strong>300/300</strong> 合法输入；all-W1 在 1,000 个分层输入上准确率与 CPU-fp32 Plain 一致，标签一致率 <strong>99.10%</strong>。但若消费端各自重新量化浮点，与生产端编码一致率仅 <strong>1.56% / 22.66% / 92.97%</strong>（$n=128$）。</p>
+          <h4>C7 · 混合栈实际验收</h4>
+          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">CUDA FP32 → CPU FP32 → CPU FP16。S 和 F2 各自用 W1、W2 转发，每组合法请求均通过 <strong>300/300</strong>，误拒上界为 0.99%。另取 1,000 张分层图像，W1 和 CPU FP32 参考准确率均为 84.8%，预测一致率 99.10%。</p>
         </div>
         <div class="card card-flat">
-          <h4>近边界压力（Table XI）</h4>
-          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">仅扰动最接近量化边界的 $0.02\%$ 坐标（预算为半格宽的 $0.1$），FAR 仍为 $0/320$，但诚实样本局部编码失配 FRR（near/mid/far）升至 MLP <code>0.479/0.434/0.348</code>、ResNet <code>0.474/0.498/0.469</code>。</p>
+          <h4>附录 · 人工扰动压力测试</h4>
+          <p style="font-size:13.5px;color:var(--ink-soft);margin:0;">仅扰动最接近量化边界的 $0.02\%$ 坐标（预算为半格宽的 $0.1$），FAR 仍为 $0/320$，但本地编码失配比例（near/mid/far）升至 MLP <code>0.479/0.434/0.348</code>、ResNet <code>0.474/0.498/0.469</code>。</p>
         </div>
       </div>
+      <div class="table-wrap">
+        <div class="table-caption-bar"><span><strong>C7 · 两次独立前向</strong>　混合栈与 CPU FP32 参考的整张量编码相同数</span><span>训练图像索引 1024–1151</span></div>
+        <table class="booktabs">
+          <thead><tr><th>运行</th><th class="num">边界 1</th><th class="num">边界 2</th><th class="num">输出</th></tr></thead>
+          <tbody>
+            <tr><td>原始 F2</td><td class="num">2/128</td><td class="num">29/128</td><td class="num">119/128</td></tr>
+            <tr><td>复跑 S</td><td class="num">126/128</td><td class="num">128/128</td><td class="num">121/128</td></tr>
+            <tr><td>复跑 F2</td><td class="num">126/128</td><td class="num">128/128</td><td class="num">121/128</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:14px;">复跑使用 RTX 4070 Ti SUPER、PyTorch 2.11.0 和 CUDA 12.8。固定本机前向结果，分别应用<a href="https://github.com/xiangzz/spac/blob/tnsm-p0-20261225/results/rq3_encoding_contract/replication_20261225/c7_calibration_check.json">两组校准步长</a>，三处相同数均为 126、128、121。两批差异的具体原因尚未确定。这项指标衡量不同数值栈的输出一致性，不能用来估算协议误拒率。</p>
+      <p style="font-size:14px;"><strong>C8 · 接收端精度转换</strong>　对普通分层组的 300 张图像单独做诊断，W2 浮点先转 FP16 再编码，前两处边界分别有 299/300 和 260/300 张出现至少一个码值变化。W1 解码后再做同样转换，两处均为 0/300。CPU 与 CUDA 上的计数相同。按约定顺序实际转发时，S 和 F2 的 W0、W1、W2 各组均接受 300/300。</p>
 
       <figure class="figure-card">
         <div class="figure-canvas" tabindex="0" role="button" aria-label="放大查看 Fig. 6">
-          <img src="site-assets/figure_encoding.svg" alt="Activation encoder under heterogeneous arithmetic and adversarial substitution" loading="lazy" width="438" height="140">
+          <img src="site-assets/figure_encoding.svg" alt="Activation encoder under heterogeneous arithmetic and adversarial substitution" loading="lazy" width="438" height="148">
           <span class="figure-zoom-hint">矢量原图 · 点击放大</span>
         </div>
         <figcaption class="figure-caption">
-          <strong>Fig. 6　异构算术与对抗替换下的激活编码器（Split ResNet-18）。</strong>(a) 混合栈下协议转发接受 300/300 合法输入，而独立重新量化在边界上只有 1.56% / 22.66% / 92.97% 的编码一致率（$n=128$）；(b) PGD 优化 same-bin 替换（步长 $0.1\Delta$、格边距 $0.01\Delta$、signed-gradient 最小化干净标签交叉熵）在两个早期边界产生的有害事件，末端边界与所有对照组均为 0。
+          <strong>Fig. 6　独立前向与同格浮点替换。</strong> (a) 两套执行栈对同一组 128 张图像的编码一致性，显示原始 F2 与复跑 S 的实测值。(b) 归档 F2 在 W2 下的有害事件。每个预算共用 96 张原预测正确的图像，只画有测量记录的预算。
         </figcaption>
       </figure>
 
       <div class="chart-card">
         <div class="chart-head">
           <div>
-            <h4 class="chart-title">same-bin 梯度优化攻击：浮点转发 vs 传整数码</h4>
-            <p class="chart-subtitle">Split ResNet-18 · 每个预算 96 个原本分类正确的样本 · 有害事件定义：验证通过 ∧ 干净预测正确 ∧ 攻击后预测错误</p>
+            <h4 class="chart-title">F2 · W2 同格浮点替换的有害事件率</h4>
+            <p class="chart-subtitle">定制 CIFAR ResNet · 每个预算共用 3 × 32 张原预测正确的输入，未观察到饱和样本。计数条件为验证通过且替换后误分类。</p>
           </div>
         </div>
         <div class="chart-legend">
           <span class="legend-item"><span class="legend-swatch" style="background:var(--c3);"></span>float forwarding 下 PGD 有害事件率（朱砂）</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--c1);"></span>transmitted codes 缓解后（铜青）</span>
+
         </div>
         <div class="chart-svg-wrap" id="chartSameCell"></div>
+        <p style="font-size:14px;"><strong>独立的 W1 干净对照</strong>　每次只把一个边界设为 W1，其他边界保留 W0。三个边界分别有 96/96 张验证通过且预测正确。此处没有测量 W1 在同一攻击下的成功率。整数码传输消除中间链路同格浮点自由度的依据是接收端只对已认证的码值解码。</p>
+        <p style="font-size:14px;"><strong>C5 · 全链 W1</strong>　S 和 F2 各通过 10,000/10,000 次，逐张预测相同。相对 Plain，准确率从 84.17% 变为 84.16%。共 84 张预测变化，其中 29 张由对变错，28 张由错变对，27 张改为另一个错误类别。这批 CIFAR-10 图像参与过选模，结果只描述这组配对样本。</p>
         <details class="acc" style="margin-top:10px;">
           <summary><span class="summary-text">查看精确计数与分母（$n=96$）</span></summary>
           <div class="acc-body">
             <ul class="clean-list" style="margin:0;font-size:13.5px;">
-              <li>Boundary 1（stem→stage1 后）：10 步 <strong>67/96（69.8%）</strong>；50 步与 200 步均为 <strong>69/96（71.9%）</strong>。</li>
-              <li>Boundary 2（stage2 后）：10 步 <strong>19/96（19.8%）</strong>；50 步与 200 步均为 <strong>20/96（20.8%）</strong>。</li>
-              <li>Final boundary（200 步）及恒等、零步、同半径随机对照：全部 <strong>0/96</strong>。</li>
-              <li><strong>transmitted codes 缓解</strong>：每个边界上 $96/96$ 输入均验证通过且预测保持正确；完整 10,000 张 CIFAR-10 准确率 $84.17\% \to 84.16\%$（仅差 $0.01$ pp），所有会话验证通过。</li>
+              <li>Boundary 1（stage 1 第一块后）：10 步 <strong>67/96（69.8%）</strong>；50 步与 200 步均为 <strong>69/96（71.9%）</strong>。</li>
+              <li>Boundary 2（stage 3 第一块后）：10 步 <strong>19/96（19.8%）</strong>；50 步与 200 步均为 <strong>20/96（20.8%）</strong>。</li>
+              <li>末端边界（200 步）及恒等、零步、同半径随机对照各为 <strong>0/96</strong>，单侧 95% 上界 3.07%。</li>
+
             </ul>
           </div>
         </details>
       </div>
 
       <div class="callout callout-info">
-        <div class="callout-title">局部固定格漂移探测（附录 Table X）补充</div>
-        不调完整验证、只做局部固定格最大漂移探测（阈值：相对漂移 $\|\Delta y\|_\infty/\max(\|y_{\mathrm{ref}}\|_\infty,10^{-6}) &gt; 5\%$，$N=5$, INT8, hop 2, $n=320$）：MLP 有 $0/320$ 超阈值但出现 <strong>$2/320$ 低漂移标签翻转</strong>（最大 $\|\Delta y\|_\infty = 0.001681$）；ResNet-18 有 $6/320$ 超阈值、$0/320$ 标签翻转（最大 $\|\Delta y\|_\infty = 0.005813$，最大相对漂移 $0.0669$）。
+        <div class="callout-title">局部固定格漂移探测（附录 Table XI）补充</div>
+        不调完整验证、只做局部固定格最大漂移探测（阈值：相对漂移 $\|\Delta y\|_\infty/\max(\|y_{\mathrm{ref}}\|_\infty,10^{-6}) &gt; 5\%$，$N=5$, INT8, hop 2, $n=320$）：MLP 有 $0/320$ 超阈值但出现 <strong>$2/320$ 低漂移标签翻转</strong>（最大 $\|\Delta y\|_\infty = 0.001681$）；ResNet 有 $6/320$ 超阈值、$0/320$ 标签翻转（最大 $\|\Delta y\|_\infty = 0.005813$，最大相对漂移 $0.0669$）。
         <div style="margin-top:10px;"><button type="button" class="btn btn-sm" data-goto-scenario="samecell" data-goto-contract="ff">在实验室中模拟 same-bin 攻击</button></div>
       </div>
 
       <!-- RQ4 -->
       <h3 class="sub-title" id="rq4" style="scroll-margin-top:90px;">RQ4 · 系统开销、带宽与跨主机运维</h3>
-      <p style="font-size:14.5px;">主网格在单机串行无 TCP 环境、batch size = 1 下测量（$T_{\mathrm{auth}}$ 计到调用 <code>verify_proof</code> 之前的证明生成，吞吐为 $1000/\overline{T_{\mathrm{auth}}}$）。额外延迟随链长近似线性增加，仅 $0.65\text{--}2.56$ ms。</p>
+      <p style="font-size:14.5px;">当前递归实现使用 Core i5-14600KF、两个 CPU 线程、PyTorch 2.12、batch size = 1，无 TCP。每格每种子预热 30 次，交替测量 200 对相同输入。会话创建在计时前完成，最终验证单独计时。证明生成增加 0.23–1.26 ms，约为 MLP 明文耗时的 103%–197%、ResNet 的 22%–60%。生成吞吐按 $1000/\overline{T_{\mathrm{auth}}}$ 换算。</p>
 
       <div class="chart-card">
         <div class="chart-head">
           <div>
-            <h4 class="chart-title">明文延迟 vs SPAC 认证延迟（ms，batch size = 1）</h4>
+            <h4 class="chart-title">明文推理与含证明生成的链耗时（ms）</h4>
             <p class="chart-subtitle">悬停或键盘聚焦柱体可查看 $\Delta T$、95% CI 半宽与吞吐。左/浅色为 $T_{\mathrm{plain}}$，右/深色为 $T_{\mathrm{auth}}$。</p>
           </div>
         </div>
         <div class="chart-legend">
           <span class="legend-item"><span class="legend-swatch" style="background:var(--c2);opacity:0.55;border:1px solid var(--c2);"></span>$T_{\mathrm{plain}}$ 明文延迟</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--c1);"></span>$T_{\mathrm{auth}}$ 认证延迟（柱上方标注 +ΔT ms）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--c1);"></span>$T_{\mathrm{auth}}$ 含证明生成的耗时（柱上方标注 +ΔT ms）</span>
         </div>
         <div class="chart-svg-wrap" id="chartLatency"></div>
       </div>
@@ -930,28 +956,28 @@
         <div class="chart-head">
           <div>
             <h4 class="chart-title">证明体积随链长线性增长（Byte）</h4>
-            <p class="chart-subtitle">原始密码学字段 $\Delta B_{\mathrm{raw}} = 128N$ B vs 规范 JSON 序列化协议元数据 $\Delta B_{\mathrm{protocol}}$ vs 总证明大小 $|P|$（含 40 B 输出）</p>
+            <p class="chart-subtitle">原始字段 $128N$ B。序列化元数据由末端状态的 ASCII 字节和逐跳记录 JSON 组成。$|P|$ 还计入 40 B 输出。三者均不含网络封装。</p>
           </div>
         </div>
         <div class="chart-legend">
           <span class="legend-item"><span class="legend-swatch" style="background:var(--c1);"></span>ΔB_raw (128N B)</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--c2);"></span>ΔB_protocol (JSON)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--c2);"></span>ΔB_protocol (ASCII + JSON)</span>
           <span class="legend-item"><span class="legend-swatch" style="background:var(--c3);"></span>总证明大小 |P|</span>
         </div>
         <div class="chart-svg-wrap" id="chartMeta"></div>
       </div>
 
       <div class="table-wrap">
-        <div class="table-caption-bar"><span><strong>Table VII</strong>　系统开销完整数据（五种子，受控环境，batch size = 1）</span></div>
-        <table class="booktabs">
-          <thead><tr><th>模型</th><th class="ctr">$N$</th><th class="num">$T_{\mathrm{plain}}$ (ms)</th><th class="num">$T_{\mathrm{auth}}$ (ms)</th><th class="num">$\Delta T$ (ms)</th><th class="num">CI95 半宽</th><th class="num">吞吐 (sess/s)</th><th class="num">$\Delta B_{\mathrm{raw}}$ (B)</th><th class="num">$|P|$ (B)</th></tr></thead>
+        <div class="table-caption-bar"><span><strong>Table VII</strong>　单机证明生成及单独验证耗时</span><a href="https://github.com/xiangzz/spac/tree/tnsm-p0-20261225/results/rq4_overhead_ops/generation_20261225">逐次与逐种子记录</a></div>
+        <table class="booktabs" id="generationTiming">
+          <thead><tr><th>模型</th><th class="num">跳数</th><th class="num">明文 ms</th><th class="num">含证明 ms</th><th class="num">增量 ms</th><th class="num">95% 半宽</th><th class="num">验证 ms</th><th class="num">生成/秒</th><th class="num">原始 B</th><th class="num">元数据 B</th><th class="num">总证明 B</th></tr></thead>
           <tbody>
-            <tr><td>MLP</td><td class="ctr">3</td><td class="num">0.55</td><td class="num">1.20</td><td class="num"><strong>0.65</strong></td><td class="num">0.25</td><td class="num">833</td><td class="num">384</td><td class="num">1,098</td></tr>
-            <tr><td>MLP</td><td class="ctr">5</td><td class="num">0.65</td><td class="num">1.65</td><td class="num"><strong>1.00</strong></td><td class="num">0.24</td><td class="num">606</td><td class="num">640</td><td class="num">1,760</td></tr>
-            <tr><td>MLP</td><td class="ctr">10</td><td class="num">0.95</td><td class="num">2.79</td><td class="num"><strong>1.84</strong></td><td class="num">0.24</td><td class="num">358</td><td class="num">1,280</td><td class="num">3,417</td></tr>
-            <tr><td>ResNet-18</td><td class="ctr">3</td><td class="num">3.13</td><td class="num">3.99</td><td class="num"><strong>0.85</strong></td><td class="num">0.10</td><td class="num">251</td><td class="num">384</td><td class="num">1,098</td></tr>
-            <tr><td>ResNet-18</td><td class="ctr">5</td><td class="num">3.27</td><td class="num">4.92</td><td class="num"><strong>1.65</strong></td><td class="num">0.48</td><td class="num">203</td><td class="num">640</td><td class="num">1,760</td></tr>
-            <tr><td>ResNet-18</td><td class="ctr">10</td><td class="num">3.42</td><td class="num">5.98</td><td class="num"><strong>2.56</strong></td><td class="num">0.35</td><td class="num">167</td><td class="num">1,280</td><td class="num">3,417</td></tr>
+            <tr><td>MLP</td><td class="num">3</td><td class="num">0.222</td><td class="num">0.450</td><td class="num"><strong>0.228</strong></td><td class="num">0.035</td><td class="num">0.076</td><td class="num">2221</td><td class="num">384</td><td class="num">1,058</td><td class="num">1,098</td></tr>
+            <tr><td>MLP</td><td class="num">5</td><td class="num">0.226</td><td class="num">0.582</td><td class="num"><strong>0.356</strong></td><td class="num">0.032</td><td class="num">0.095</td><td class="num">1717</td><td class="num">640</td><td class="num">1,720</td><td class="num">1,760</td></tr>
+            <tr><td>MLP</td><td class="num">10</td><td class="num">0.376</td><td class="num">1.119</td><td class="num"><strong>0.742</strong></td><td class="num">0.026</td><td class="num">0.140</td><td class="num">894</td><td class="num">1,280</td><td class="num">3,377</td><td class="num">3,417</td></tr>
+            <tr><td>ResNet</td><td class="num">3</td><td class="num">2.133</td><td class="num">2.596</td><td class="num"><strong>0.463</strong></td><td class="num">0.078</td><td class="num">0.121</td><td class="num">385</td><td class="num">384</td><td class="num">1,058</td><td class="num">1,098</td></tr>
+            <tr><td>ResNet</td><td class="num">5</td><td class="num">2.073</td><td class="num">2.773</td><td class="num"><strong>0.701</strong></td><td class="num">0.076</td><td class="num">0.132</td><td class="num">361</td><td class="num">640</td><td class="num">1,720</td><td class="num">1,760</td></tr>
+            <tr><td>ResNet</td><td class="num">10</td><td class="num">2.097</td><td class="num">3.358</td><td class="num"><strong>1.261</strong></td><td class="num">0.138</td><td class="num">0.179</td><td class="num">298</td><td class="num">1,280</td><td class="num">3,377</td><td class="num">3,417</td></tr>
           </tbody>
         </table>
       </div>
@@ -962,9 +988,29 @@
           <span class="figure-zoom-hint">矢量原图 · 点击放大</span>
         </div>
         <figcaption class="figure-caption">
-          <strong>Fig. 7　链长 $N\in\{3,5,10\}$ 下的系统开销（batch size = 1，五种子）。</strong>(a) 明文（实线）与认证（虚线）延迟及 95% 置信区间；(b) 原始密码学字段元数据（$128N$ B）与 JSON 序列化证明总大小，均呈 $O(N\eta)$ 线性增长。
+          <strong>Fig. 7　单机生成成本。</strong> (a) 五个种子的明文推理时间和含证明生成的链耗时。区间以种子均值为单位，半宽为 $t_{4,0.975}s/\sqrt{5}$。表 7 给出配对增量的区间。(b) 原始字段与计入输出的序列化证明字节数。
         </figcaption>
       </figure>
+
+      <h3 class="sub-title" id="paired-cost">同一请求从创建会话到读出标签要多久？</h3>
+      <p style="font-size:14px;">在预先登记好的三跳定制 CIFAR ResNet 上，每类取测试集前 100 张，合计 1,000 张。使用 Core i5-14600KF、两个 CPU 线程和 PyTorch 2.12 串行运行，每组预热 30 次，每张图像随机调整配置顺序。明文也打包和解析 FP32。总耗时含最终验证和标签读出，未计读图、预登记、网络或排队。</p>
+      <div class="table-wrap">
+        <div class="table-caption-bar"><span><strong>Table VIII</strong>　三跳配对计时与张量载荷</span><a href="https://github.com/xiangzz/spac/tree/tnsm-p0-20261225/results/rq4_overhead_ops/paired_contracts_20261225">7,000 条逐请求记录</a></div>
+        <table class="booktabs" id="pairedTiming">
+          <thead><tr><th>配置</th><th class="num">会话 ms</th><th class="num">链 ms</th><th class="num">验证 ms</th><th class="num">总 p50 ms</th><th class="num">总 p95 ms</th><th class="num">次/秒</th><th class="num">中间 B</th><th class="num">全部 B</th><th class="num">标签变化</th></tr></thead>
+          <tbody>
+            <tr><td>Plain</td><td class="num">—</td><td class="num">4.106</td><td class="num">—</td><td class="num">4.17</td><td class="num">5.39</td><td class="num">239.2</td><td class="num">40,960</td><td class="num">53,288</td><td class="num">—</td></tr>
+            <tr><td>S/W0</td><td class="num">0.076</td><td class="num">4.525</td><td class="num">0.094</td><td class="num">4.75</td><td class="num">6.60</td><td class="num">206.5</td><td class="num">40,960</td><td class="num">53,288</td><td class="num">0</td></tr>
+            <tr><td>S/W1</td><td class="num">0.075</td><td class="num">4.591</td><td class="num">0.102</td><td class="num">4.83</td><td class="num">6.63</td><td class="num">203.7</td><td class="num">10,240</td><td class="num">22,538</td><td class="num">9</td></tr>
+            <tr><td>S/W2</td><td class="num">0.075</td><td class="num">4.748</td><td class="num">0.163</td><td class="num">5.05</td><td class="num">6.93</td><td class="num">195.0</td><td class="num">40,960</td><td class="num">53,288</td><td class="num">0</td></tr>
+            <tr><td>F2/W0</td><td class="num">0.075</td><td class="num">4.522</td><td class="num">0.089</td><td class="num">4.75</td><td class="num">6.44</td><td class="num">209.2</td><td class="num">40,960</td><td class="num">53,288</td><td class="num">0</td></tr>
+            <tr><td>F2/W1</td><td class="num">0.074</td><td class="num">4.634</td><td class="num">0.098</td><td class="num">4.87</td><td class="num">6.71</td><td class="num">202.1</td><td class="num">10,240</td><td class="num">22,538</td><td class="num">9</td></tr>
+            <tr><td>F2/W2</td><td class="num">0.076</td><td class="num">4.752</td><td class="num">0.159</td><td class="num">5.03</td><td class="num">6.86</td><td class="num">195.0</td><td class="num">40,960</td><td class="num">53,288</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:13px;color:var(--muted);">会话、链与验证分别给出中位数，总分位数按逐次总耗时计算，吞吐由总耗时均值换算。中间载荷合计两个边界，全部载荷另计输入和输出。均只计张量字节，不含证明与网络封装。每个认证配置都接受 1,000/1,000，误拒单侧 95% 上界为 0.30%。</p>
+      <p style="font-size:14px;">W1 比 W0 少传 75% 的中间张量字节。所有配置都答对 848 张，但 W1 相对明文改变了 9 张的预测。S 和 F2 在这次运行中的时延差很小，无法确定稳定的速度排名。</p>
 
       <div class="grid-3">
         <div class="card card-flat">
@@ -992,28 +1038,29 @@
       </div>
 
       <h3 class="sub-title">跨主机异构软件栈实测与负面对照</h3>
-      <div class="grid-2">
+      <div>
         <div>
-          <p style="font-size:14px;">三节点链 <strong>4070TiS → 4090D → DaVinci Mini（CPU 模式）</strong>。Small-CNN 由三个 Conv–BN–ReLU 块（$16\to32\to64$，stride $1/2/2$）、自适应平均池化与线性头组成（CIFAR-10）。</p>
+          <p style="font-size:14px;">三主机链由 4070 Ti SUPER、4090D 和 DaVinci Mini（CPU 模式）组成。控制器通过 TCP 中转 Base64 JSON 封装的 FP32 张量。INT8 和 FP16 指<strong>摘要编码</strong>。这批记录没有测量 W1 整数码传输或原生 NPU。QMatch 比较明文和认证运行的最终输出编码。</p>
           <div class="table-wrap">
-            <div class="table-caption-bar"><span><strong>Table VIII</strong>　跨主机结果</span></div>
+            <div class="table-caption-bar"><span><strong>Table IX</strong>　跨主机结果</span></div>
             <table class="booktabs">
-              <thead><tr><th>配置</th><th class="num">$n$</th><th class="ctr">QMatch</th><th class="ctr">FRR</th><th class="num">FRR 95% UB</th></tr></thead>
+              <thead><tr><th>运行 / 摘要</th><th class="num">验证前 ΔT (ms)</th><th class="num">$n$</th><th class="ctr">QMatch</th><th class="ctr">FRR</th><th class="num">FRR 95% UB</th></tr></thead>
               <tbody>
-                <tr><td>MLP / INT8</td><td class="num">160</td><td class="ctr">1.0</td><td class="ctr">0/160</td><td class="num">0.019</td></tr>
-                <tr><td>MLP / FP16</td><td class="num">160</td><td class="ctr">1.0</td><td class="ctr">0/160</td><td class="num">0.019</td></tr>
-                <tr><td>Small-CNN / INT8</td><td class="num">40</td><td class="ctr">1.0</td><td class="ctr">0/40</td><td class="num">0.072</td></tr>
+                <tr><td>R023 · MLP / INT8</td><td class="num">3.008</td><td class="num">160</td><td class="ctr">1.0</td><td class="ctr">0/160</td><td class="num">0.019</td></tr>
+                <tr><td>R024 · MLP / FP16</td><td class="num">2.278</td><td class="num">160</td><td class="ctr">1.0</td><td class="ctr">0/160</td><td class="num">0.019</td></tr>
+                <tr><td>R025 · Small-CNN / INT8</td><td class="num">4.127</td><td class="num">40</td><td class="ctr">1.0</td><td class="ctr">0/40</td><td class="num">0.072</td></tr>
+                <tr><td>R026 · MLP / INT8</td><td class="num">3.172</td><td class="num">160</td><td class="ctr">1.0</td><td class="ctr">0/160</td><td class="num">0.019</td></tr>
               </tbody>
             </table>
           </div>
-          <p style="font-size:13px;color:var(--muted);">协议证明元数据 $\Delta B_{\mathrm{protocol}} = 1{,}062$ B（序列化总证明 $1{,}102$ B，较主表多 $4$ B 标签差异），加上约 $1.7$ KB 应用层 JSON 请求/响应封装，端到端增量流量约 <strong>2.7 KB</strong>（不含原始 TCP/IP 头）。DaVinci Mini 当前以 CPU 模式运行，原生 NPU/CANN 留作未来工作。</p>
+          <p style="font-size:13px;color:var(--muted);">R023 测 MLP 的 INT8 兼容性，R026 以同一配置另测流量，两次独立列示。每次运行汇总五个种子。协议元数据为 1,062 B，含输出为 1,102 B。计入应用层请求与响应后，增量约 2.7–2.8 kB，未计 TCP/IP 头。</p>
         </div>
         <figure class="figure-card" style="margin:0;">
           <div class="figure-canvas" tabindex="0" role="button" aria-label="放大查看 Fig. 8" style="padding:10px;">
-            <img src="site-assets/figures/figure9_m5_real_chain.png" alt="Cross-host real chain latency delta, acceptance quality and byte breakdown" loading="lazy" width="3848" height="1400">
+            <img src="site-assets/figures/figure9_m5_real_chain.png" alt="R023–R026 three-host latency increments before verification and additional application bytes" loading="lazy" width="2040" height="600">
             <span class="figure-zoom-hint">点击放大</span>
           </div>
-          <figcaption class="figure-caption"><strong>Fig. 8　跨主机混合栈验证（4070TiS→4090D→DaVinci Mini CPU 模式）。</strong></figcaption>
+          <figcaption class="figure-caption"><strong>Fig. 8　三主机归档 R023–R026。</strong> (a) 最终验收前的耗时增量及五种子区间。Small-CNN 的区间较宽。(b) 相对明文传输增加的应用层字节。</figcaption>
         </figure>
       </div>
 
@@ -1054,7 +1101,7 @@
           </div>
         </div>
         <div class="table-wrap" style="margin:0;">
-          <div class="table-caption-bar"><span><strong>Table IX</strong>　SPAC-SNN 原型验证（seed=42, $n=16$）</span></div>
+          <div class="table-caption-bar"><span><strong>Table X</strong>　SPAC-SNN 原型验证（seed=42, $n=16$）</span></div>
           <table class="booktabs">
             <thead><tr><th>检查项</th><th>实测结果</th><th>备注</th></tr></thead>
             <tbody>
@@ -1072,8 +1119,8 @@
 
       <h3 class="sub-title">编排器的三轴部署权衡</h3>
       <div class="grid-3">
-        <div class="card card-flat"><span class="tag tag-indigo">轴 1 · 传输契约</span><h4 style="margin-top:8px;">默认优先 transmitted codes</h4><p style="font-size:13.5px;color:var(--ink-soft);margin:0;">只要中间量化可接受，优先选 transmitted-code authentication（消除 same-bin 自由度与跨栈转换歧义）。只有当分片严格要求未量化浮点输入时才用 float forwarding，并显式把编码放在转精度之前。</p></div>
-        <div class="card card-flat"><span class="tag tag-indigo">轴 2 · 认证原语</span><h4 style="margin-top:8px;">HMAC 还是 Ed25519？</h4><p style="font-size:13.5px;color:var(--ink-soft);margin:0;">单验证者、延迟敏感边缘链用 HMAC-SHA256（$+0.65\text{--}2.56$ ms）；需要第三方或跨域审计方在不持有设备密钥的情况下验签时换 Ed25519（延迟 $\times 1.58\text{--}1.71$）。注意：换公钥签名不替代 TA-4。</p></div>
+        <div class="card card-flat"><span class="tag tag-indigo">轴 1 · 传输契约</span><h4 style="margin-top:8px;">先确认下游能接受的精度</h4><p style="font-size:13.5px;color:var(--ink-soft);margin:0;">允许量化时，可用 W1 直接认证整数码。必须保留原始浮点时，可用 W0 认证 FP32 字节。若采用 W2，应在转精度前计算编码并披露同格风险。</p></div>
+        <div class="card card-flat"><span class="tag tag-indigo">轴 2 · 认证原语</span><h4 style="margin-top:8px;">HMAC 还是 Ed25519？</h4><p style="font-size:13.5px;color:var(--ink-soft);margin:0;">单验证者、延迟敏感边缘链用 HMAC-SHA256（单机证明生成增加 0.23–1.26 ms，未计最终验收）；需要第三方或跨域审计方在不持有设备密钥的情况下验签时换 Ed25519（延迟 $\times 1.58\text{--}1.71$）。注意：换公钥签名不替代 TA-4。</p></div>
         <div class="card card-flat"><span class="tag tag-indigo">轴 3 · 信任分层</span><h4 style="margin-top:8px;">TA-3 快速覆盖，TA-4 按需加固</h4><p style="font-size:13.5px;color:var(--ink-soft);margin:0;">在旧边缘设备上立即部署 TA-3 做路由合规审计；对高价值或不可信分片选择性开启 TA-4（TEE / measured boot）与轻量计算正确性检查。</p></div>
       </div>
 
@@ -1147,7 +1194,7 @@
               <td>SPAC（本文）</td>
               <td>Session-bound Path Authentication Chain</td>
               <td>$m_i$ 绑定 $(sid, i, ID_i, \mu_i, u_i, v_i, z_{i-1})$ + 双激活契约</td>
-              <td>无 TEE 普通设备上以 $0.65\text{--}2.56$ ms 非重放审计路径与编码连续性；传整数码消除中间链路 same-bin 替换；开放接口对接 TA-4 与 ZK/VC。</td>
+              <td>用会话记录审计参与路径与编码连续性。单机证明生成增加 0.23–1.26 ms，未计最终验收。W1 认证中间链路的整数码。</td>
             </tr>
           </tbody>
         </table>
@@ -1160,26 +1207,26 @@
       <h2 class="sec-title">11. 附录补充数据与推导</h2>
 
       <details class="acc">
-        <summary><span class="summary-text">Appendix A　Table X（same-bin 局部漂移五种子补充）与 Table XI（近边界压力）</span></summary>
+        <summary><span class="summary-text">Appendix A　Table XI（same-bin 局部漂移五种子补充）与 Table XII（近边界压力）</span></summary>
         <div class="acc-body">
           <div class="grid-2">
             <div class="table-wrap" style="margin:0;">
-              <div class="table-caption-bar"><span>Table X　$N=5$, INT8, hop 2, $n=320$, 相对漂移阈值 5%</span></div>
+              <div class="table-caption-bar"><span>Table XI　$N=5$, INT8, hop 2, $n=320$, 相对漂移阈值 5%</span></div>
               <table class="booktabs">
                 <thead><tr><th>模型</th><th class="ctr">超阈值</th><th class="ctr">标签翻转</th><th class="num">最大 $\|\Delta y\|_\infty$</th><th class="num">最大相对漂移</th></tr></thead>
                 <tbody>
                   <tr><td>MLP</td><td class="ctr">0/320</td><td class="ctr">2/320</td><td class="num">0.001681</td><td class="num">&lt; 0.05</td></tr>
-                  <tr><td>ResNet-18</td><td class="ctr">6/320</td><td class="ctr">0/320</td><td class="num">0.005813</td><td class="num">0.0669</td></tr>
+                  <tr><td>ResNet</td><td class="ctr">6/320</td><td class="ctr">0/320</td><td class="num">0.005813</td><td class="num">0.0669</td></tr>
                 </tbody>
               </table>
             </div>
             <div class="table-wrap" style="margin:0;">
-              <div class="table-caption-bar"><span>Table XI　预算因子 0.1，诚实活跃比例 0.0002</span></div>
+              <div class="table-caption-bar"><span>Table XII　预算因子 0.1，诚实活跃比例 0.0002</span></div>
               <table class="booktabs">
                 <thead><tr><th>模型</th><th class="ctr">FAR</th><th class="num">FRR-near</th><th class="num">FRR-mid</th><th class="num">FRR-far</th></tr></thead>
                 <tbody>
                   <tr><td>MLP</td><td class="ctr">0/320</td><td class="num">0.479</td><td class="num">0.434</td><td class="num">0.348</td></tr>
-                  <tr><td>ResNet-18</td><td class="ctr">0/320</td><td class="num">0.474</td><td class="num">0.498</td><td class="num">0.469</td></tr>
+                  <tr><td>ResNet</td><td class="ctr">0/320</td><td class="num">0.474</td><td class="num">0.498</td><td class="num">0.469</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1205,10 +1252,12 @@
 
       <div style="position:relative;">
         <button class="btn btn-sm" type="button" data-copy-bib style="position:absolute;top:10px;right:10px;z-index:2;">复制 BibTeX</button>
-<pre class="bib-box" id="bibtexPre">@article{xiang2026spac,
+<pre class="bib-box" id="bibtexPre">@misc{xiang2026spac,
   title   = {SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains},
   author  = {Xiang, Zhengzhe and Chen, Yinlin and Cheng, Guanjie and Taheri, Javid and Zhou, Binbin},
-  journal = {TBD},
+  howpublished = {Project code and experimental records},
+  version = {tnsm-p0-20261225},
+  url     = {https://github.com/xiangzz/spac/tree/tnsm-p0-20261225},
   year    = {2026}
 }</pre>
       </div>
@@ -1220,10 +1269,10 @@
   <div class="footer-inner">
     <div>
       <strong style="color:var(--text-strong);">SPAC</strong> · Session-Bound Path Authentication for Distributed Inference Service Chains<br>
-      本页面为论文技术展示页，所有公式编号、统计数字与安全声明均对齐 <code>main_tnsm.tex</code>。
+      项目与实验记录版本 <a href="https://github.com/xiangzz/spac/tree/tnsm-p0-20261225">tnsm-p0-20261225</a> · <a href="https://github.com/xiangzz/spac/blob/tnsm-p0-20261225/REPRODUCIBILITY.md">查看复现指南</a>
     </div>
     <div>
-      图表配色通过可访问性与色觉可辨识度校验 · 支持离线本地 KaTeX 渲染<br>
+      支持离线本地 KaTeX 渲染<br>
       <a href="#motivation">回到顶部 ↑</a>
     </div>
   </div>

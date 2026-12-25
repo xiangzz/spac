@@ -1,48 +1,108 @@
-# Reproducibility Map
+# SPAC reproduction guide
 
-Mapping between every main evaluation table/figure in the manuscript, its archived artifact under `results/`, and the script that regenerates it.
+**Release [tnsm-p0-20261225](https://github.com/xiangzz/spac/tree/tnsm-p0-20261225)** · [Project site](https://xiangzz.github.io/spac/) · [中文](README.md) · [English](README.en.md)
 
-## RQ1: Path Compliance & Route Tampering
+The tag freezes the plotted data, numerical replications, project page and scripts together. The first workflow only reads the published evidence. The following workflows generate new measurements.
 
-| Paper Artifact | Archived Data File(s) | Runner / Generator |
+## 1. Check the release and regenerate Figures 4–8
+
+```bash
+git clone --branch tnsm-p0-20261225 --depth 1 https://github.com/xiangzz/spac.git
+cd spac
+python -m pip install -r requirements.txt
+python -m pytest -q
+python scripts/reproduce_all_figures.py --sync-site
+```
+
+Run from the checkout root with Python 3.10+. No CIFAR-10 files, GPUs, SSH hosts or private manuscript sources are required for these steps. For a plot-only environment, Matplotlib is sufficient. PDF/PNG files go to [results/figures](results/figures/). The optional `--sync-site` copies the SVGs for Figures 4–7 and the PNG for Figure 8 to [site-assets](site-assets/). Rendering can vary with Matplotlib and fonts. The generator checks data sources before saving each figure. Figure 8 retains the historical filename `figure9_m5_real_chain`. The project site's browser demo uses a small illustrative network.
+
+## 2. Repeat the clean encoding measurements
+
+Follow the [dataset instructions](data/README.md) first. The checkpoint at [assets/checkpoints/resnet/cifar10_resnet.pt](assets/checkpoints/resnet/cifar10_resnet.pt) must match the SHA-256 in the [model card](spac/assets/model_card.json). Fixed steps are the absolute maxima for three output edges on training indices 0–1023 divided by 127. The input edge always carries FP32. Use a CUDA build for the last two commands in each set. With one GPU select `cuda:0`. For the reported runs the CPU and CUDA interpreters used two computation threads each.
+
+```bash
+python spac/tests/b3_c5_numeric.py --device cpu --scheme s
+python spac/tests/b3_c5_w1gate.py --full --scheme s
+python spac/tests/b3_c7_mixedstack.py --device cuda:0 --scheme s
+python spac/tests/b3_c8_nearfrr.py --device cuda:0 --scheme s
+
+python spac/tests/b3_c5_numeric.py --device cpu --scheme f2
+python spac/tests/b3_c5_w1gate.py --full --scheme f2
+python spac/tests/b3_c7_mixedstack.py --device cuda:0 --scheme f2
+python spac/tests/b3_c8_nearfrr.py --device cuda:0 --scheme f2
+
+python scripts/export_encoding_results.py --out refine-logs/new-replication
+python scripts/check_stack_calibration.py --device cuda:0 --out refine-logs/step-check.json
+```
+
+`--scheme s` binds recursive state, while `--scheme f2` binds the previous tag. Each scheme has its own `refine-logs/<scheme>/` folder. The full W1 run reads the corresponding C5 calibration. Omitting `--full` measures only 1,000 inputs. Reduced smoke outputs are isolated from full-run calibration. The exporter requires complete results from both schemes and a new destination. The calibration check uses both archived step vectors on a common pair of fresh forward passes.
+
+The [numerical release](results/rq3_encoding_contract/replication_20261225/) includes machine-readable results under `s/` and `f2/`, a [10,000-row paired CSV](results/rq3_encoding_contract/replication_20261225/w1_paired.csv) and the [calibration check](results/rq3_encoding_contract/replication_20261225/c7_calibration_check.json). The CPU environment used Python 3.12.7, PyTorch 2.12.0+cpu and NumPy 2.0.2. The CUDA environment used Python 3.11.15, PyTorch 2.11.0+cu128, NumPy 2.4.6 and an RTX 4070 Ti SUPER. Runtime flags, device, steps and population definitions are in the JSON files. Set `OMP_NUM_THREADS=2`, `MKL_NUM_THREADS=2` and `TORCH_FORCE_WEIGHTS_ONLY_LOAD=1` in the shell environment to match these runs.
+
+### How to read the measurements
+
+- **W0** authenticates FP32 bytes. **W1** authenticates the received INT8 codes before decoding. **W2** transports FP32 and authenticates its lossy encoding before any local precision conversion.
+- **C5** measures clean predictions and verification. With all three output edges on W1, S and F2 agree on all 10,000 inputs. Accuracy moves from 84.17% to 84.16%. Among 84 changed predictions, 29 became wrong, 28 became correct and 27 changed wrong class. Test accuracy selected the checkpoint, and the first 1,000 test images informed the stride choice. The comparison is descriptive.
+- **C6** is the [archived F2 observation](results/rq3_encoding_contract/within_cell_b3_c6/b3_c6_results.json). Its shared pool comprises 96 initially correct images (3 × 32) without observed saturation. The first W2 boundary recorded 69 accepted errors at both 50 and 200 steps. The W1 measurement used clean inputs with just one W1 edge and W0 elsewhere. It recorded 96 correct acceptances at each boundary. The archive supplies no matching W1 attack rate or S attack run.
+- **C7** compares separate mixed (CUDA FP32, CPU FP32, CPU FP16) and CPU FP32 forward passes on 128 training images at indices 1024–1151. The [original F2 counts](results/rq3_encoding_contract/mixed_stack_b3_c7/b3_c7_results.json) were 2, 29 and 119 whole-tensor matches. The S and F2 replications gave 126, 128 and 121. The two archived calibration vectors gave the same counts on fresh local captures. The source of the cross-environment discrepancy remains unresolved. Actual forwarding uses a separate 300-image population per contract. Both W1 and W2 accepted 300/300 under both schemes.
+- **C8** separates `forwarding_frr` from `rederivation_frr`. On `ORD`, converting W2 floats through FP16 before re-encoding changed at least one code on 299/300 and 260/300 inputs at the two intermediate edges, versus 0/300 and 0/300 for W1. CPU and CUDA FP16 agreed. With the prescribed forwarding order, all W0, W1 and W2 arms accepted 300/300. The separate near-boundary perturbation appendix uses a different experiment.
+
+## 3. Timing studies
+
+### Current proof generation and separate verification (Table 7)
+
+```bash
+python scripts/measure_generation.py --out refine-logs/generation
+```
+
+The [CPU study](results/rq4_overhead_ops/generation_20261225/) includes trial-level observations, seed means, the summary and runtime configuration. Each of five seeds uses 30 warmups and 200 paired requests for each of three models and three chain lengths. Order alternates between Plain and authenticated inference. Setup precedes both timers. Each request is verified separately and checked for output agreement. The paper displays six MLP and ResNet cells (6,000 of the 9,000 pairs). Proof generation adds 0.23–1.26 ms. Verification separately takes 0.076–0.179 ms with two CPU threads on a Core i5-14600KF. Two-sided 95% Student t intervals use five seed means ($t_{4,0.975}s/\sqrt{5}$) and per-seed paired deltas for the increment, assuming approximately normal independent seed means.
+
+The historical `multiseed_exp4_summary.csv` used an earlier recursive chain timer. The newer `exp4_overhead.csv` is a separate serialized-size snapshot. Neither supplies the current Table 7 or Figure 7.
+
+### Paired contract comparison through label selection (Table 8)
+
+```bash
+python scripts/benchmark_contracts.py --out refine-logs/paired-cpu
+```
+
+The [seven-arm CPU study](results/rq4_overhead_ops/paired_contracts_20261225/) uses the released C5 scales, the same trained three-hop model and the first 100 test examples per class. The pre-enrolled route fixes claims, keys and tensor shapes. Each authenticated request gets a fresh session. The comparison ran on a Core i5-14600KF, one request at a time, two CPU threads, 30 discarded warmups per arm and randomized request and arm order (seed 42). The output path must be new. `--per-class 1 --warmup 1` runs a small check.
+
+[requests.csv](results/rq4_overhead_ops/paired_contracts_20261225/requests.csv) contains 7,000 observations in nanoseconds. [summary.json](results/rq4_overhead_ops/paired_contracts_20261225/summary.json) reports phase medians, total p50 and p95, throughput, predictions and byte counts. Total time runs from an available input through label selection, including final verification for authenticated arms. Plain packs and parses FP32 without a session, digests or proof. Registration, data loading and networking are outside the timer. Medians of phases need not sum to the median of the totals. Throughput is the reciprocal of mean total service time. Compare arms within this run. Timing is machine-dependent.
+
+The two intermediate tensors occupy 40,960 B for FP32 and 10,240 B for W1. The FP32 input is 12,288 B and the output is 40 B for FP32 or 10 B for W1. These numbers exclude proofs and framing. W1 changes 9/1,000 labels relative to Plain. Each of the six authenticated arms accepts 1,000/1,000.
+
+## 4. Manuscript-to-data map
+
+The main implementation under `src/` uses recursive state. The studies under `spac/` expose alternate bindings. The custom CIFAR ResNet has six BasicBlocks and 12 atomic modules. Its five-hop output shapes after omitting batch are 16×32×32, 64×8×8, 128×4×4, 128×1×1 and 10. The trained three-hop split used for C5–C8 and Table 8 has 32×16×16, 128×4×4 and 10. A nine-component ViT at ten hops ends with a forwarding-only stage.
+
+| Paper | Protocol and workload | Archived sources |
 | --- | --- | --- |
-| Table (`tab:exp12`) | `results/rq1_path_compliance/multiseed_exp1_summary.csv`, `multiseed_exp1_vit_summary.csv`, `multiseed_exp2_summary.csv`, `multiseed_exp2_spotcheck_summary.csv`, `multiseed_exp2_vit_summary.csv` | `experiments/exp1_*.py`, `experiments/exp2_*.py` |
-| Figure (`fig:exp12-delta`) | `results/rq1_path_compliance/multiseed_exp1_raw.csv` (MLP/ResNet-18), `exp1_vit_cifar10_full_raw.csv` (CIFAR-10 ViT) | `experiments/supplementary/run_exp1_vit_full.py`, `scripts/reproduce_all_figures.py` |
+| Fig. 4a,b and Table 3 | Historical recursive implementation, reference output encoding and terminal state comparison. Seeded models and synthetic inputs. Main proxy grid 252 cells, 5 × 200 each. Plot shows MLP and ResNet at N=5 | [RQ1](results/rq1_path_compliance/) · `multiseed_exp1_raw.csv`, `multiseed_exp1_summary.csv`, `multiseed_exp2_raw.csv`, `multiseed_exp2_summary.csv` |
+| Fig. 4c and Table 3 supplements | Seeded ViT with real CIFAR-10 images, 28 cells at N=5, 5 × 64 each. Separate topology spot checks | [ViT sweep](results/rq1_path_compliance/exp1_vit_cifar10_full_raw.csv), `multiseed_exp1_vit_summary.csv`, `multiseed_exp2_spotcheck_summary.csv`, `multiseed_exp2_vit_summary.csv` |
+| Fig. 5a and Table 4 | Recursive. MLP, N=3, 4 cells. ResNet and ViT on real images with seeded models, N=5, 9 cells each. All cells 5 × 64 | [MLP and ResNet](results/rq2_binding_collusion/multiseed_exp5_resnet320_summary.csv) · [ViT](results/rq2_binding_collusion/multiseed_exp5_vit320_summary.csv). The older `multiseed_exp5_summary.csv` has 16 ResNet examples per seed and is excluded |
+| Fig. 5b | 5,184 submissions reusing eight class-0 inputs. Local, F2 and S pooled by clause. The order comparison combines F2 and S in 0/384 | [Clause grid](results/rq2_binding_collusion/clause_grid_b5_r2/) · `B5_R2.md` and `b5_r2_results.json` |
+| Table 5, collusion, Table 13 | Ablations, 324 groups on MLP, ResNet and sequence Transformer, intermediate baselines | [RQ2](results/rq2_binding_collusion/) · `multiseed_exp6_official_summary.csv`, `multiseed_exp7_kcollusion_patterns_summary.csv`, `baseline_c_mlp_n5.csv` |
+| Fig. 6a,b | Original F2 and replicated S independent forward passes (C7), archived F2 float measurements (C6) | [RQ3](results/rq3_encoding_contract/) · `mixed_stack_b3_c7/`, `replication_20261225/s/b3_c7.json`, `within_cell_b3_c6/` |
+| Table 6, Tables 11–12 | Shared CPU numerical grid, local drift and near-boundary diagnostics | [RQ3](results/rq3_encoding_contract/) · `multiseed_exp3_official_summary.csv`, `multiseed_exp3_official_theory_summary.csv`, `exp3_stress_bounded.csv`, `multiseed_exp3_same_bin_summary.csv`, `multiseed_exp3_near_boundary_summary.csv` |
+| Fig. 7 and Table 7 | Current primary recursive implementation with INT8 digests. Seeded models, synthetic inputs, batch one. Separate proof generation and verification | [Paired runs](results/rq4_overhead_ops/generation_20261225/requests.csv) · [Seed means](results/rq4_overhead_ops/generation_20261225/by_seed.csv) · [Timing and sizes](results/rq4_overhead_ops/generation_20261225/summary.csv) |
+| Table 8 | Trained ResNet, seven paired CPU arms including verification | [Observations and summary](results/rq4_overhead_ops/paired_contracts_20261225/) |
+| Fig. 8 and Table 9 | Three TCP workers, FP32 tensors. Controller relays Base64 JSON. INT8 and FP16 specify the digest. Timing ends before final verification | [R023–R026](results/rq4_overhead_ops/m6_m5_real_chain_table.csv) · [Five-seed means and intervals](results/rq4_overhead_ops/m5_4070_multiseed_summary.csv) |
+| Operations and Table 10 | ViT timings, local workers, component timings and a separate 16-session SNN check | [RQ4](results/rq4_overhead_ops/) · `multiseed_exp4_vit_summary.csv`, `exp4_vit_base_microbench_summary.csv`, `exp4_system_edges_summary.csv`, `m5_component_latency_summary.csv` · [SNN runner](experiments/m0_snn_method_c_smoke.py) |
 
-## RQ2: Binding Attribution & Collusion Robustness
+R023 measures MLP/INT8 compatibility. R024 uses MLP/FP16. R025 uses Small-CNN/INT8. R026 repeats MLP/INT8 for traffic accounting. Five-seed mean increments before verification are 3.008, 2.278, 4.127 and 3.172 ms, with 160, 160, 40 and 160 total requests. The uploaded records support compatibility on the 4070 Ti SUPER, 4090D and DaVinci Mini CPU chain. Regenerating Fig. 8 only reads these records. New hardware trials require deployment-specific hosts and paths.
 
-| Paper Artifact | Archived Data File(s) | Runner / Generator |
-| --- | --- | --- |
-| Table (`tab:aia`) | `results/rq2_binding_collusion/multiseed_exp5_summary.csv`, `multiseed_exp5_resnet320_summary.csv`, `multiseed_exp5_vit320_summary.csv` | `experiments/exp5_*.py` |
-| Figure (`fig:continuity`) | `multiseed_exp5_summary.csv`, `multiseed_exp5_vit320_summary.csv`, `clause_grid_b5_r2/B5_R2.md` | `scripts/reproduce_all_figures.py` |
-| Clause-level grid (`5,184` submissions) | `results/rq2_binding_collusion/clause_grid_b5_r2/{B5_R2.md,b5_r2_results.json}` | `spac/tests/b5_r2_factor.py` |
-| Table (`tab:ablation`) | `results/rq2_binding_collusion/multiseed_exp6_official_summary.csv` | `experiments/exp6_*.py` |
-| `k`-collusion (`324` groups) | `results/rq2_binding_collusion/multiseed_exp7_kcollusion_patterns_summary.csv` | `experiments/exp7_kcollusion_multiseed.py` |
-| Appendix Table (`tab:baselines_bc`) | `results/rq2_binding_collusion/baseline_c_mlp_n5.{csv,json}` | `experiments/supplementary/run_baseline_c_eval.py` |
+### Byte definitions and statistical conventions
 
-## RQ3: Encoding Interoperability & Within-Cell Substitution
+| Quantity | N=3 | N=5 | N=10 | Scope |
+| --- | ---: | ---: | ---: | --- |
+| `delta_B_raw_bytes` | 384 | 640 | 1,280 | Four 32-byte fields per hop |
+| `delta_B_protocol_bytes` | 1,058 | 1,720 | 3,377 | Final ASCII state and JSON record list |
+| `P_serialized_bytes` | 1,098 | 1,760 | 3,417 | Protocol metadata plus 40 output bytes |
 
-| Paper Artifact | Archived Data File(s) | Runner / Generator |
-| --- | --- | --- |
-| Table (`tab:quant`) | `results/rq3_encoding_contract/multiseed_exp3_official_summary.csv`, `exp3_quant_stability.csv` | `experiments/exp3_quant.py`, `experiments/exp3_multiseed.py` |
-| Figure (`fig:encoding`) | `mixed_stack_b3_c7/b3_c7_results.json`, `within_cell_b3_c6/b3_c6_results.json` | `scripts/reproduce_all_figures.py` |
-| SA-1/SA-2 diagnostics | `results/rq3_encoding_contract/multiseed_exp3_official_theory_summary.csv` | `experiments/exp3_multiseed.py` |
-| Bounded stress test (v2, primary) | `results/rq3_encoding_contract/exp3_stress_bounded.csv`, `exp3_stress_bounded_bundle.json` | `experiments/exp3_stress_v2.py` |
-| Unbounded stress test (v1, archival) | `results/rq3_encoding_contract/exp3_stress_theory.csv`, `exp3_stress_bundle.json` | `experiments/exp3_stress.py` |
-| Mixed arithmetic stack (`b3_c7`) | `results/rq3_encoding_contract/mixed_stack_b3_c7/{B3_C7.md,b3_c7_results.json}` | `spac/tests/b3_c7_mixedstack.py` (uses `assets/checkpoints/resnet/cifar10_resnet.pt`) |
-| Optimized within-cell substitution (`b3_c6`) | `results/rq3_encoding_contract/within_cell_b3_c6/{B3_C6.md,b3_c6_results.json}` | `spac/tests/b3_c6_same_encoding.py` (uses `assets/checkpoints/resnet/cifar10_resnet.pt`) |
-| Full CIFAR-10 W1 accuracy gate | `results/rq3_encoding_contract/w1_gate/{B3_C5_W1GATE.md,b3_c5_w1gate_full_results.json}` | `spac/tests/b3_c5_w1gate.py` |
-| Appendix Tables (`tab:appendix_same_bin`, `tab:appendix_near_boundary`) | `results/rq3_encoding_contract/multiseed_exp3_same_bin_summary.csv`, `multiseed_exp3_near_boundary_summary.csv` | `experiments/exp3_same_bin_attack.py`, `experiments/exp3_near_boundary.py` |
+The primary timing grid has no TCP transport. Its three sizes are separate definitions. R023–R026 additionally measure application traffic in `delta_B_end_to_end_bytes` excluding TCP/IP headers. The release makes the primary multi-seed raw column explicit and adds the original 200-trial denominator to primary proxy rows. The historical single-run and ViT archives retain `delta_B_bytes` as a serialized metadata alias. New writers use explicit field names. Replotting reads the explicit columns.
 
-## RQ4: System Overhead, Ops & Extensions
+Five-seed runs use 42, 52, 62, 72 and 82. The original three-host timing intervals are normal approximations with half-width $1.96s/\sqrt{5}$. A zero-event cell uses the one-sided 95% Clopper–Pearson reference $1-0.05^{1/n}$. Values are about 0.30%, 0.93%, 0.99%, 1.85%, 3.07% and 7.22% for 1,000, 320, 300, 160, 96 and 40 trials. Repeated structural submissions do not yield independent population estimates.
 
-| Paper Artifact | Archived Data File(s) | Runner / Generator |
-| --- | --- | --- |
-| Table (`tab:overhead`) | `results/rq4_overhead_ops/multiseed_exp4_summary.csv`, `exp4_overhead.csv`, `exp4_overhead_summary.json` | `experiments/exp4_overhead.py` |
-| Overhead figure | `results/figures/figure_overhead.{pdf,png}` | `scripts/reproduce_all_figures.py` |
-| ViT & ViT-base microbenchmark | `results/rq4_overhead_ops/multiseed_exp4_vit_summary.csv`, `exp4_vit_base_microbench_summary.csv` | `experiments/exp4_vit_multiseed.py`, `experiments/exp4_vit_base_microbench.py` |
-| Concurrency / failure / route binding | `results/rq4_overhead_ops/exp4_system_edges_summary.csv` | `experiments/exp4_system_edges.py` |
-| Cross-host chain (`tab:realchain`) & microbenchmark | `results/rq4_overhead_ops/m5_4070_multiseed_summary.csv`, `m5_component_latency_summary.csv`, `m6_m5_*.csv` | `experiments/m5_multiseed.py`, `experiments/m5_component_latency.py` |
-| SNN-MLP prototype (`tab:snn_smoke_design`) | Inline 16-session table in Discussion | `experiments/m0_snn_method_c_smoke.py` |
+### Fresh runs and historical runners
 
-Note: `results/rq4_overhead_ops/multiseed_exp4_summary.csv` stores raw cryptographic field bytes (`128 * N` B), whereas `exp4_overhead.csv` stores canonical JSON-serialized protocol metadata (`1,058 / 1,720 / 3,377` B) and total proof size (`1,098 / 1,760 / 3,417` B).
+Most legacy runners write flat files under `results/`. The two runners in `experiments/supplementary/` that produce the ViT proxy sweep and intermediate-baseline table write directly into RQ archives. Use a disposable checkout for these scripts. The reference-based proxy and topology grids predate the proof-verification API. Their original source files `exp1_strengthened_proxy.py` and `exp2_topology_executable.py` are historical records. The active `experiments/exp_multiseed_summary.py` reaggregates those archived rows, then runs fresh numerical and timing experiments. Use `scripts/measure_generation.py` for the current Table 7 with its balanced order, fixed CPU configuration and Student t intervals. The numerical stability table uses `experiments/exp3_multiseed.py` with 64 samples per seed on CPU. For the published injection grids the MLP and ResNet sample counts in `experiments/exp5_multiseed.py` are both 64 per seed and the ViT count in `experiments/exp5_vit_multiseed.py` is 64. Several legacy defaults are smaller. Historical script outputs and frozen observations remain distinct from the clean numerical reruns in this release.
