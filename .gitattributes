@@ -1,0 +1,3 @@
+# Match the plot writer on all platforms, including Git for Windows.
+results/figures/*.svg text eol=lf
+site-assets/figure*.svg text eol=lf
