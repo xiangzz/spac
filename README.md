@@ -1,6 +1,6 @@
 # SPAC: Session-Bound Path Authentication for Distributed Inference Service Chains
 
-**简体中文** | [English](README.en.md) · [技术展示](https://xiangzz.github.io/spac/) · [复现指南](REPRODUCIBILITY.md) · [固定版本 tnsm-p1-20261225](https://github.com/xiangzz/spac/tree/tnsm-p1-20261225)
+**简体中文** | [English](README.en.md) · [技术展示](https://xiangzz.github.io/spac/) · [复现指南](REPRODUCIBILITY.md) · [固定版本 tnsm-p2-20261225](https://github.com/xiangzz/spac/tree/tnsm-p2-20261225)
 
 [审稿修订与复算](REPRODUCIBILITY.md#review-corrections)涵盖表 13 单行复测、注入接受率、表 12 局部诊断和式（3）固定网格参考值。
 

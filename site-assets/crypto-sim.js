@@ -537,8 +537,8 @@
       verdict = 'Reject'; tone = 'reject'; failedLineLabel = 'Algorithm 1 Line 6（位置 i 的 (ID_i, μ_i) 与注册库不符）';
       title = '拒绝（Reject）——逻辑顺序重签被位置绑定拦截';
       desc = '攻击者使用 D₂、D₃ 的真实密钥，按新顺序构造了自洽的 mᵢ 与 HMAC（甚至链状态 zᵢ 也是连续递推的），但 mᵢ 中绑定的位置 i 与记录里的 ID 暴露了顺序：位置 2 出现 ID₃ ≠ R[2].ID。';
-      notesHtml = `<p><strong>这正是 Table XIII「逻辑顺序重签（恒等链）」一行揭示的差异：</strong>Baseline C-1 没有位置与链式绑定（放行 320/320），Baseline B 只看末端（放行 320/320）；SPAC 通过位置注册核对（Line 6）与前驱链状态拒绝全部重排（0/320，UB 0.0093）。</p>`;
-      baselines = { B: ['320/320 放行', 'Table XIII 第 5 行'], 'C-1': ['320/320 放行', 'Table XIII：无 zᵢ 时恒等链重排放行'], 'C-2': ['320/320 放行', 'Table XIII 第 5 行'], E: ['0/320 拒绝', 'Table XIII：CRA 核对设备声明清单'], SPAC: ['0/320 拒绝', 'Table XIII + Line 6 位置绑定'] };
+      notesHtml = '<p><strong>两种不同的检查</strong>　本演示交换设备后重新签发，注册位置不匹配。下方对照值来自表 XIII 的另一项实验。恒等链交换第 2、3 跳执行顺序后，按跳号排回已有记录，不重新签发。C-1 仍能核对相邻摘要，但缺少前驱依赖。</p>';
+      baselines = { B: ['320/320 放行', 'Table XIII 恒等链记录重排'], 'C-1': ['320/320 放行', 'Table XIII 保留相邻检查'], 'C-2': ['320/320 放行', 'Table XIII 无相邻检查'], E: ['0/320 放行', 'Table XIII 递归注册状态'], SPAC: ['0/320 放行', 'Table XIII 前驱状态检查'] };
     }
 
     else if (scenario === 'replay') {
@@ -553,7 +553,7 @@
       title = '拒绝（Reject）——跨会话重放失效';
       desc = '提交的证明 P_old 在旧会话里完全合法，但验证者本次会话的 ctx 携带了新鲜随机数 ν_new 与新的 sid_new。Algorithm 1 用验证者本地 ctx.sid 与 z₀ 重构 mᵢ 并重算 zᵢ，旧标签自然对不上。';
       notesHtml = `<p><strong>细节：</strong>Line 2 首先确认 ctx 自身的 sid 与其字段 (ν, t_exp, route_id, model_ver, x_hash) 一致（防止伪造上下文），Line 3 用该新鲜 sid 初始化 z₀，Line 8–9 用该 sid 重构 mᵢ。因为 sid 嵌入 mᵢ，即便攻击者保持原证明的所有 uᵢ、vᵢ 不变，也无法复用旧 tᵢ。</p><p class="tag tag-info" style="margin-top:4px;">旧会话 sid_old = ${oldCtx.sid.slice(0, 24)}…</p> <p class="tag tag-indigo" style="margin-top:4px;">新会话 sid_new = ${ctx.sid.slice(0, 24)}…</p>`;
-      baselines = { B: ['拒绝跨会话重放', 'B 同样包含 sid（但绑不住中间跳）'], 'C-1': ['若消息含 sid 可挡跨会话', '但不绑前驱链，易受同会话内拼接'], 'C-2': ['若消息无会话绑定则放行', 'Table XIII 揭示同会话拼接风险'], E: ['不防会话级激活重放', 'CRA 只管设备注册状态'], SPAC: ['Reject', 'sid + ν + t_exp 会话绑定'] };
+      baselines = { B: ['核对会话', '末端标签绑定 sid'], 'C-1': ['核对会话', '逐跳标签绑定 sid，核对相邻摘要'], 'C-2': ['核对会话', '逐跳标签绑定 sid，省略相邻检查'], E: ['核对会话', '注册记录绑定会话，未检查激活连续性'], SPAC: ['Reject', '核对会话标识和有效期'] };
     }
 
     else if (scenario === 'aia') {
