@@ -30,7 +30,7 @@ ATTACK_TYPE_LABELS = {
     "replace_node": "Replace Node",
     "inject_params": "Inject Params",
 }
-MODEL_LABELS = {"mlp": "MLP", "resnet": "ResNet-18", "transformer": "Legacy Transformer", "vit": "ViT/CIFAR-10"}
+MODEL_LABELS = {"mlp": "MLP", "resnet": "CIFAR ResNet", "transformer": "Legacy Transformer", "vit": "ViT/CIFAR-10"}
 
 
 def _setup_style() -> None:
@@ -214,7 +214,7 @@ def plot_exp4_overhead() -> None:
         ns = np.array([int(r["N"]) for r in rs], dtype=np.int32)
         dt = np.array([_to_float(r, "delta_T_ms_mean") for r in rs], dtype=np.float64)
         dt_ci = np.array([_to_float(r, "delta_T_ms_ci95") for r in rs], dtype=np.float64)
-        db = np.array([_to_float(r, "delta_B_bytes_mean") for r in rs], dtype=np.float64)
+        db = np.array([_to_float(r, "delta_B_raw_bytes_mean") for r in rs], dtype=np.float64)
         plain = np.array([_to_float(r, "T_plain_ms_mean") for r in rs], dtype=np.float64)
         ratio = np.divide(dt, plain, out=np.zeros_like(dt), where=plain > 0)
 

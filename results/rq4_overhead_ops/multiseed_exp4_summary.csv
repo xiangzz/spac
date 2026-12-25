@@ -1,4 +1,4 @@
-model,N,n_seeds,T_plain_ms_mean,T_plain_ms_std,T_plain_ms_ci95,T_auth_ms_mean,T_auth_ms_std,T_auth_ms_ci95,delta_T_ms_mean,delta_T_ms_std,delta_T_ms_ci95,delta_B_bytes_mean,delta_B_bytes_std,delta_B_bytes_ci95
+model,N,n_seeds,T_plain_ms_mean,T_plain_ms_std,T_plain_ms_ci95,T_auth_ms_mean,T_auth_ms_std,T_auth_ms_ci95,delta_T_ms_mean,delta_T_ms_std,delta_T_ms_ci95,delta_B_raw_bytes_mean,delta_B_raw_bytes_std,delta_B_raw_bytes_ci95
 mlp,3,5,0.548620,0.066436,0.058234,1.200800,0.290030,0.254222,0.652160,0.282788,0.247874,384.000000,0.000000,0.000000
 mlp,5,5,0.649720,0.160345,0.140549,1.649060,0.348955,0.305873,0.999320,0.277684,0.243400,640.000000,0.000000,0.000000
 mlp,10,5,0.948280,0.196901,0.172591,2.792000,0.430409,0.377270,1.843760,0.273421,0.239664,1280.000000,0.000000,0.000000

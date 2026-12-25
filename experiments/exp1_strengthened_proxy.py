@@ -1,3 +1,7 @@
+"""Historical source only. The original protocol API required reference execution.
+Use exp_multiseed_summary.py to read its archived observations or
+scripts/reproduce_all_figures.py to check the publication evidence.
+"""
 """实验一（强化版）：delta 扫描 + 查询自适应/蒸馏代理攻击"""
 
 import sys

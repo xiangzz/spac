@@ -133,7 +133,7 @@ def _run_one_seed(
         encode_total_ms: list[float] = []
         encode_mean_ms: list[float] = []
         max_boundary_bytes: list[int] = []
-        delta_b_bytes: list[int] = []
+        protocol_sizes: list[int] = []
         proof_total_bytes: list[int] = []
         representative_shape = ""
 
@@ -169,7 +169,7 @@ def _run_one_seed(
             encode_total_ms.append(enc_total)
             encode_mean_ms.append(enc_mean)
             max_boundary_bytes.append(boundary_bytes)
-            delta_b_bytes.append(protocol_bytes)
+            protocol_sizes.append(protocol_bytes)
             proof_total_bytes.append(breakdown["total_bytes"])
 
             raw_rows.append(
@@ -184,7 +184,7 @@ def _run_one_seed(
                     "encode_total_ms": round(enc_total, 6),
                     "encode_mean_per_hop_ms": round(enc_mean, 6),
                     "max_boundary_bytes": boundary_bytes,
-                    "delta_B_bytes": protocol_bytes,
+                    "delta_B_protocol_bytes": protocol_bytes,
                     "P_serialized_bytes": breakdown["total_bytes"],
                     "representative_boundary_shape": sample_shape,
                 }
@@ -203,7 +203,7 @@ def _run_one_seed(
                 "encode_total_ms": round(statistics.fmean(encode_total_ms), 6),
                 "encode_mean_per_hop_ms": round(statistics.fmean(encode_mean_ms), 6),
                 "max_boundary_bytes": round(statistics.fmean([float(value) for value in max_boundary_bytes]), 2),
-                "delta_B_bytes": round(statistics.fmean([float(value) for value in delta_b_bytes]), 2),
+                "delta_B_protocol_bytes": round(statistics.fmean([float(value) for value in protocol_sizes]), 2),
                 "P_serialized_bytes": round(statistics.fmean([float(value) for value in proof_total_bytes]), 2),
                 "representative_boundary_shape": representative_shape,
             }
@@ -221,7 +221,7 @@ def _summarize(seed_rows: list[dict[str, object]]) -> list[dict[str, object]]:
         "encode_total_ms",
         "encode_mean_per_hop_ms",
         "max_boundary_bytes",
-        "delta_B_bytes",
+        "delta_B_protocol_bytes",
         "P_serialized_bytes",
         "num_samples",
     ]

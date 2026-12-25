@@ -1,0 +1,170 @@
+{
+  "generated_utc": "2026-12-25T04:52:40.081504+00:00",
+  "environment": {
+    "python": "3.12.7",
+    "os": "Windows",
+    "torch": "2.12.0+cpu",
+    "numpy": "2.0.2",
+    "threads": 2,
+    "device": "cpu",
+    "gpu": null,
+    "cuda": null,
+    "cudnn": null,
+    "cudnn_tf32": null,
+    "matmul_tf32": null,
+    "cudnn_deterministic": null,
+    "cudnn_benchmark": null
+  },
+  "seed": 42,
+  "per_class": 100,
+  "warmup_per_arm": 30,
+  "checkpoint_sha256": "b8c4bb75449b2cd2dd35f597d8285487683ff2a9993ee0cc6cdd2bb3b05e88e9",
+  "steps": [
+    0.08129328630101962,
+    0.06322931304691344,
+    0.17140242809385764
+  ],
+  "scope": "CPU in-process, one request at a time, pre-enrolled route, input ready to label. Payload lengths exclude proofs and framing. Plain has no session or verification.",
+  "arms": {
+    "plain": {
+      "n": 1000,
+      "accepted": null,
+      "correct": 848,
+      "changed_vs_plain": 0,
+      "tensor_bytes_input_intermediate_output": [
+        12288,
+        40960,
+        40
+      ],
+      "median_ms": {
+        "session": 0.0,
+        "chain": 4.10605,
+        "verify": 0.0,
+        "readout": 0.05955,
+        "total": 4.16735
+      },
+      "p95_total_ms": 5.391105,
+      "serial_per_second": 239.201
+    },
+    "s_W0": {
+      "n": 1000,
+      "accepted": 1000,
+      "correct": 848,
+      "changed_vs_plain": 0,
+      "tensor_bytes_input_intermediate_output": [
+        12288,
+        40960,
+        40
+      ],
+      "median_ms": {
+        "session": 0.076,
+        "chain": 4.5248,
+        "verify": 0.09445,
+        "readout": 0.0542,
+        "total": 4.7508
+      },
+      "p95_total_ms": 6.6037,
+      "serial_per_second": 206.529
+    },
+    "s_W1": {
+      "n": 1000,
+      "accepted": 1000,
+      "correct": 848,
+      "changed_vs_plain": 9,
+      "tensor_bytes_input_intermediate_output": [
+        12288,
+        10240,
+        10
+      ],
+      "median_ms": {
+        "session": 0.0754,
+        "chain": 4.59095,
+        "verify": 0.102,
+        "readout": 0.0513,
+        "total": 4.8253
+      },
+      "p95_total_ms": 6.63239,
+      "serial_per_second": 203.727
+    },
+    "s_W2": {
+      "n": 1000,
+      "accepted": 1000,
+      "correct": 848,
+      "changed_vs_plain": 0,
+      "tensor_bytes_input_intermediate_output": [
+        12288,
+        40960,
+        40
+      ],
+      "median_ms": {
+        "session": 0.0751,
+        "chain": 4.7479,
+        "verify": 0.1625,
+        "readout": 0.0501,
+        "total": 5.0491
+      },
+      "p95_total_ms": 6.930965,
+      "serial_per_second": 195.044
+    },
+    "f2_W0": {
+      "n": 1000,
+      "accepted": 1000,
+      "correct": 848,
+      "changed_vs_plain": 0,
+      "tensor_bytes_input_intermediate_output": [
+        12288,
+        40960,
+        40
+      ],
+      "median_ms": {
+        "session": 0.07495,
+        "chain": 4.52175,
+        "verify": 0.0887,
+        "readout": 0.0536,
+        "total": 4.7455
+      },
+      "p95_total_ms": 6.43893,
+      "serial_per_second": 209.192
+    },
+    "f2_W1": {
+      "n": 1000,
+      "accepted": 1000,
+      "correct": 848,
+      "changed_vs_plain": 9,
+      "tensor_bytes_input_intermediate_output": [
+        12288,
+        10240,
+        10
+      ],
+      "median_ms": {
+        "session": 0.0743,
+        "chain": 4.6343,
+        "verify": 0.0983,
+        "readout": 0.05215,
+        "total": 4.8677
+      },
+      "p95_total_ms": 6.70827,
+      "serial_per_second": 202.071
+    },
+    "f2_W2": {
+      "n": 1000,
+      "accepted": 1000,
+      "correct": 848,
+      "changed_vs_plain": 0,
+      "tensor_bytes_input_intermediate_output": [
+        12288,
+        40960,
+        40
+      ],
+      "median_ms": {
+        "session": 0.07615,
+        "chain": 4.75205,
+        "verify": 0.15875,
+        "readout": 0.0505,
+        "total": 5.02705
+      },
+      "p95_total_ms": 6.85955,
+      "serial_per_second": 195.002
+    }
+  }
+}

@@ -336,10 +336,10 @@ def build_main_claim_rows() -> list[dict[str, object]]:
             "claim_id": "B4_overhead",
             "block": "Block 4A",
             "scope": "5-seed overhead summary across paper-facing MLP/ResNet rows",
-            "metric": "max delta_T_ms_mean / max delta_B_bytes_mean",
+            "metric": "max delta_T_ms_mean / max delta_B_raw_bytes_mean",
             "value": (
                 f"{max(_to_float(r, 'delta_T_ms_mean') for r in exp4_rows if r['model'] in {'mlp', 'resnet'}):.6f} / "
-                f"{max(_to_float(r, 'delta_B_bytes_mean') for r in exp4_rows if r['model'] in {'mlp', 'resnet'}):.2f}"
+                f"{max(_to_float(r, 'delta_B_raw_bytes_mean') for r in exp4_rows if r['model'] in {'mlp', 'resnet'}):.2f}"
             ),
             "seed_scope": "5",
             "source_file": "results/multiseed_exp4_summary.csv",

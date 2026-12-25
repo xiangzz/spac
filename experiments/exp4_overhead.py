@@ -115,12 +115,25 @@ def _sync_device(device: torch.device) -> None:
         torch.cuda.synchronize(device)
 
 
+def _timed(device, fn, *args):
+    _sync_device(device)
+    start = time.perf_counter_ns()
+    output = fn(*args)
+    _sync_device(device)
+    return output, (time.perf_counter_ns() - start) / 1_000_000.0
+
+
 def run_exp4(
     base_seed: int = SEED,
     num_samples: int = EXP_NUM_SAMPLES,
     warmup_runs: int = 3,
     device_arg: str = "auto",
+    *,
+    request_log: list[dict] | None = None,
 ) -> list[dict[str, str]]:
+    """With request_log, return measurements to the caller without writing flat files."""
+    if num_samples < 1 or warmup_runs < 0:
+        raise ValueError("A positive sample count and nonnegative warmup count are required")
     summary_rows: list[dict[str, str]] = []
     per_run_rows: list[dict[str, str]] = []
     device = _resolve_device(device_arg)
@@ -163,25 +176,27 @@ def run_exp4(
                 x_input = _make_input(model_type, generator, device)
                 session = create_session(route_id, model_version, x_input)
 
-                _sync_device(device)
-                plain_start = time.perf_counter_ns()
-                plain_output = run_plain_inference(nodes, x_input)
-                _sync_device(device)
-                plain_elapsed_ms = (time.perf_counter_ns() - plain_start) / 1_000_000.0
-
-                _sync_device(device)
-                auth_start = time.perf_counter_ns()
-                proof = run_authenticated_inference(nodes, x_input, session)
-                _sync_device(device)
-                auth_elapsed_ms = (time.perf_counter_ns() - auth_start) / 1_000_000.0
-
-                verification = verify_proof(proof, registry, session, x_input)
+                # Counterbalance run order within each cell. Both paths see
+                # the same input. Session setup and verification are separate.
+                if run_index % 2 == 0:
+                    plain_output, plain_elapsed_ms = _timed(device, run_plain_inference, nodes, x_input)
+                    proof, auth_elapsed_ms = _timed(device, run_authenticated_inference, nodes, x_input, session)
+                else:
+                    proof, auth_elapsed_ms = _timed(device, run_authenticated_inference, nodes, x_input, session)
+                    plain_output, plain_elapsed_ms = _timed(device, run_plain_inference, nodes, x_input)
+                verification, verify_elapsed_ms = _timed(device, verify_proof, proof, registry, session, x_input)
                 if not verification.accepted or not torch.allclose(proof.output, plain_output):
                     raise RuntimeError(
                         f"exp4 honest run failed for {model_type} N={num_shards}: {verification.reason}"
                     )
 
                 breakdown = proof_size_breakdown(proof)
+                # Four binary SHA-256 fields per hop. Excludes IDs, framing
+                # and the final ASCII chain state, which count as metadata.
+                raw_bytes = sum(len(bytes.fromhex(value)) for hop in proof.proof_items
+                                for value in (hop.measurement, hop.u, hop.v, hop.tag))
+                if raw_bytes != 128 * num_shards:
+                    raise ValueError("unexpected raw field size")
                 protocol_bytes = breakdown["z_bytes"] + breakdown["proof_items_bytes"]
 
                 plain_times_ms.append(plain_elapsed_ms)
@@ -200,9 +215,11 @@ def run_exp4(
                         "run_index": str(run_index),
                         "T_plain_ms": f"{plain_elapsed_ms:.6f}",
                         "T_auth_ms": f"{auth_elapsed_ms:.6f}",
+                        "T_verify_ms": f"{verify_elapsed_ms:.6f}",
+                        "first": "plain" if run_index % 2 == 0 else "auth",
                         "delta_T_ms": f"{(auth_elapsed_ms - plain_elapsed_ms):.6f}",
                         "delta_B_protocol_bytes": str(protocol_bytes),
-                        "delta_B_bytes": str(protocol_bytes),
+                        "delta_B_raw_bytes": str(raw_bytes),
                         "P_serialized_bytes": str(breakdown["total_bytes"]),
                         "y_bytes": str(breakdown["y_bytes"]),
                         "z_bytes": str(breakdown["z_bytes"]),
@@ -221,8 +238,7 @@ def run_exp4(
                 "delta_T_ms_std": f"{_std(delta_times_ms):.6f}",
                 "delta_B_protocol_bytes": f"{statistics.fmean(delta_protocol_bytes):.2f}",
                 "delta_B_protocol_bytes_std": f"{_std([float(v) for v in delta_protocol_bytes]):.6f}",
-                "delta_B_bytes": f"{statistics.fmean(delta_protocol_bytes):.2f}",
-                "delta_B_bytes_std": f"{_std([float(v) for v in delta_protocol_bytes]):.6f}",
+                "delta_B_raw_bytes": str(128 * num_shards),
                 "P_serialized_bytes": f"{statistics.fmean(proof_total_bytes):.2f}",
                 "P_serialized_bytes_std": f"{_std([float(v) for v in proof_total_bytes]):.6f}",
                 "y_bytes": f"{statistics.fmean(y_bytes):.2f}",
@@ -236,6 +252,10 @@ def run_exp4(
                 f"delta_T={row['delta_T_ms']}ms, delta_B_protocol={row['delta_B_protocol_bytes']}B, "
                 f"|P|={row['P_serialized_bytes']}B"
             )
+
+    if request_log is not None:
+        request_log.extend({"seed": base_seed, **r} for r in per_run_rows)
+        return summary_rows
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     summary_versioned, summary_latest = write_versioned_csv(
@@ -252,8 +272,7 @@ def run_exp4(
             "delta_T_ms_std",
             "delta_B_protocol_bytes",
             "delta_B_protocol_bytes_std",
-            "delta_B_bytes",
-            "delta_B_bytes_std",
+            "delta_B_raw_bytes",
             "P_serialized_bytes",
             "P_serialized_bytes_std",
             "y_bytes",
@@ -271,9 +290,11 @@ def run_exp4(
             "run_index",
             "T_plain_ms",
             "T_auth_ms",
+            "T_verify_ms",
+            "first",
             "delta_T_ms",
             "delta_B_protocol_bytes",
-            "delta_B_bytes",
+            "delta_B_raw_bytes",
             "P_serialized_bytes",
             "y_bytes",
             "z_bytes",

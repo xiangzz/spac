@@ -1,0 +1,33 @@
+{
+  "generated_utc": "2026-12-25T05:10:17.666137+00:00",
+  "environment": {
+    "python": "3.12.7",
+    "os": "Windows",
+    "torch": "2.12.0+cpu",
+    "numpy": "2.0.2",
+    "threads": 2,
+    "device": "cpu",
+    "gpu": null,
+    "cuda": null,
+    "cudnn": null,
+    "cudnn_tf32": null,
+    "matmul_tf32": null,
+    "cudnn_deterministic": null,
+    "cudnn_benchmark": null
+  },
+  "seeds": [
+    42,
+    52,
+    62,
+    72,
+    82
+  ],
+  "samples_per_seed_cell": 200,
+  "warmup_per_seed_cell": 30,
+  "requests": 9000,
+  "verified_and_equal_to_plain": 9000,
+  "model_source": "Seeded weights, synthetic inputs, batch one, evaluation mode",
+  "protocol": "src recursive state, INT8 digest of floating activations",
+  "timer": "Alternating plain/authenticated order. Session setup excluded, verify timed separately.",
+  "interval": "Two-sided 95% Student t over five seed means, df=4"
+}

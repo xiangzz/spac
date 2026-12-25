@@ -1,10 +1,15 @@
-"""多种子重复实验与统计汇总（均值/标准差/95%CI）"""
+"""Reaggregate historical RQ1 observations and run current numerical and timing grids.
+
+The original RQ1 comparator used a separate reference execution. Its rows
+cannot be relabelled as results from the current proof verifier.
+"""
 
 import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import csv
+from pathlib import Path
 import json
 import math
 from typing import Dict, List
@@ -12,13 +17,30 @@ from typing import Dict, List
 import numpy as np
 
 from src.config import RESULTS_DIR
-from experiments.exp1_strengthened_proxy import run_exp1_strengthened
-from experiments.exp2_topology_executable import run_exp2_topology_executable
 from experiments.exp3_quant import run_exp3
 from experiments.exp4_overhead import run_exp4
 
 
 DEFAULT_SEEDS = [42, 52, 62, 72, 82]
+BYTE_FIELDS = ("delta_B_raw_bytes", "delta_B_protocol_bytes", "P_serialized_bytes")
+
+
+RQ1 = Path(__file__).resolve().parents[1] / "results" / "rq1_path_compliance"
+
+
+def archived_rq1(seed, experiment):
+    """Return only observed rows for one published seed, with explicit sample counts."""
+    with (RQ1 / f"multiseed_{experiment}_raw.csv").open(encoding="utf-8", newline="") as f:
+        rows = [row for row in csv.DictReader(f) if int(row["seed"]) == seed]
+    if experiment == "exp1":
+        if len(rows) != 252 or any(int(r["num_samples"]) != 200 for r in rows):
+            raise ValueError(f"Missing primary proxy observations for seed {seed}")
+    elif experiment == "exp2":
+        if len(rows) != 12 or any(float(r["valid_samples"]) + float(r["failed_samples"]) != 200 for r in rows):
+            raise ValueError(f"Missing topology observations for seed {seed}")
+    else:
+        raise ValueError("Expected exp1 or exp2")
+    return rows
 
 
 def _write_csv(path: str, rows: List[dict], fieldnames: List[str]):
@@ -26,7 +48,7 @@ def _write_csv(path: str, rows: List[dict], fieldnames: List[str]):
     with open(path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows({key: row[key] for key in fieldnames} for row in rows)
 
 
 def _read_json(path: str) -> dict:
@@ -76,18 +98,19 @@ def run_multiseed_summary(seeds: List[int] = None):
     for s in seeds:
         print(f"\n=== Seed {s} ===")
 
-        print("  running exp1_strengthened ...")
-        exp1_rows = run_exp1_strengthened(base_seed=s)
+        print("  reading archived proxy observations (reference comparator) ...")
+        exp1_rows = archived_rq1(s, "exp1")
         for r in exp1_rows:
             rr = dict(r)
             rr["seed"] = s
             rr["ASR_Baseline_A"] = float(rr["ASR_Baseline_A"])
             rr["FAR_Method_C"] = float(rr["FAR_Method_C"])
             rr["delta"] = float(rr["delta"])
+            rr["num_samples"] = int(r["num_samples"])
             exp1_raw.append(rr)
 
-        print("  running exp2_topology_executable ...")
-        exp2_rows = run_exp2_topology_executable(base_seed=s)
+        print("  reading archived topology observations (reference comparator) ...")
+        exp2_rows = archived_rq1(s, "exp2")
         for r in exp2_rows:
             rr = dict(r)
             rr["seed"] = s
@@ -97,8 +120,8 @@ def run_multiseed_summary(seeds: List[int] = None):
             exp2_raw.append(rr)
 
         print("  running exp3_quant ...")
-        exp3_rows = run_exp3(base_seed=s)
-        exp3_summary = _read_json(os.path.join(RESULTS_DIR, "exp3_quant_summary.json"))
+        exp3_rows = run_exp3(base_seed=s, num_samples=64, device_arg="cpu")
+        exp3_summary = _read_json(os.path.join("results", "exp3_quant_summary.json"))
         for r in exp3_rows:
             rr = dict(r)
             rr["seed"] = s
@@ -122,14 +145,15 @@ def run_multiseed_summary(seeds: List[int] = None):
             rr["T_plain_ms"] = float(rr["T_plain_ms"])
             rr["T_auth_ms"] = float(rr["T_auth_ms"])
             rr["delta_T_ms"] = float(rr["delta_T_ms"])
-            rr["delta_B_bytes"] = float(rr["delta_B_bytes"])
+            for field in BYTE_FIELDS:
+                rr[field] = float(rr[field])
             exp4_raw.append(rr)
 
     # Raw CSV
     _write_csv(
         os.path.join(RESULTS_DIR, "multiseed_exp1_raw.csv"),
         exp1_raw,
-        ["seed", "model", "N", "attack", "delta", "ASR_Baseline_A", "FAR_Method_C"],
+        ["seed", "model", "N", "attack", "delta", "ASR_Baseline_A", "FAR_Method_C", "num_samples"],
     )
     _write_csv(
         os.path.join(RESULTS_DIR, "multiseed_exp2_raw.csv"),
@@ -158,7 +182,7 @@ def run_multiseed_summary(seeds: List[int] = None):
     _write_csv(
         os.path.join(RESULTS_DIR, "multiseed_exp4_raw.csv"),
         exp4_raw,
-        ["seed", "model", "N", "T_plain_ms", "T_auth_ms", "delta_T_ms", "delta_B_bytes"],
+        ["seed", "model", "N", "T_plain_ms", "T_auth_ms", "delta_T_ms", *BYTE_FIELDS],
     )
 
     # Summary CSV
@@ -233,7 +257,7 @@ def run_multiseed_summary(seeds: List[int] = None):
     exp4_summary = _summarize(
         exp4_raw,
         group_keys=["model", "N"],
-        metric_keys=["T_plain_ms", "T_auth_ms", "delta_T_ms", "delta_B_bytes"],
+        metric_keys=["T_plain_ms", "T_auth_ms", "delta_T_ms", *BYTE_FIELDS],
     )
     _write_csv(
         os.path.join(RESULTS_DIR, "multiseed_exp4_summary.csv"),
@@ -242,7 +266,7 @@ def run_multiseed_summary(seeds: List[int] = None):
          "T_plain_ms_mean", "T_plain_ms_std", "T_plain_ms_ci95",
          "T_auth_ms_mean", "T_auth_ms_std", "T_auth_ms_ci95",
          "delta_T_ms_mean", "delta_T_ms_std", "delta_T_ms_ci95",
-         "delta_B_bytes_mean", "delta_B_bytes_std", "delta_B_bytes_ci95"],
+         *(f"{field}_{stat}" for field in BYTE_FIELDS for stat in ("mean", "std", "ci95"))],
     )
 
     print("\nSaved multiseed raw and summary CSVs to results/.")
@@ -250,6 +274,6 @@ def run_multiseed_summary(seeds: List[int] = None):
 
 if __name__ == "__main__":
     print("=" * 72)
-    print("Multi-seed Runner: exp1_strengthened + exp2_executable + exp3 + exp4")
+    print("Archived exp1/exp2 summaries + fresh exp3/exp4 measurements")
     print("=" * 72)
     run_multiseed_summary()

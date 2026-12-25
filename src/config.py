@@ -52,7 +52,7 @@ HMAC_KEY_LEN = 32
 
 # Experiment setup
 EXP_NUM_SAMPLES = 200
-RESULTS_DIR = os.path.join(os.path.dirname(__file__), "results")
+RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 
 
 def generate_key(seed: int = None) -> bytes:

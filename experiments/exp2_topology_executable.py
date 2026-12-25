@@ -1,3 +1,7 @@
+"""Historical source only. The original protocol API required reference execution.
+Use exp_multiseed_summary.py to read its archived observations or
+scripts/reproduce_all_figures.py to check the publication evidence.
+"""
 """实验二（可执行版）：确保 swap_order 在 N=3 下可执行"""
 
 import sys
