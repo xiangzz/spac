@@ -39,12 +39,12 @@ ARMS = ["plain"] + [f"{s}_{m}" for s in ("s", "f2") for m in ("W0", "W1", "W2")]
 ARCHIVE = ROOT / "results/rq3_encoding_contract/replication_20261225"
 
 
-def register(shards, sample, steps):
+def register(shards, sample, steps, arms=ARMS):
     # Compute invariant shapes, weight claims and keys once, outside requests.
     routes = {}
-    for arm in ARMS[1:]:
+    for arm in arms[1:]:
         scheme, mode = arm.split("_")
-        routes[arm] = build_real_session(scheme, shards, sample, ["W0"] + [mode] * 3, steps)
+        routes[arm] = build_real_session(scheme, shards, sample, ["W0"] + [mode] * len(shards), steps)
     routes["plain"] = routes["s_W0"]  # only use its codec and shape descriptors
     return routes
 
@@ -98,10 +98,12 @@ def measure(arm, route, shards, x):
     }
 
 
-def summarize(rows):
+def summarize(rows, arms=ARMS):
+    if {row["arm"] for row in rows} != set(arms):
+        raise ValueError("Unpaired or unexpected arms")
     plain = {r["index"]: int(r["prediction"]) for r in rows if r["arm"] == "plain"}
     result = {}
-    for arm in ARMS:
+    for arm in arms:
         subset = [r for r in rows if r["arm"] == arm]
         if not plain or len(subset) != len(plain) or {r["index"] for r in subset} != set(plain):
             raise ValueError(f"Unpaired data for {arm}")
