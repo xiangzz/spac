@@ -146,6 +146,30 @@ def test_paired_request_times_and_predictions():
         costs.summarize(observations[:-1])
 
 
+def test_layout_sensitivity_counts_from_per_image_records():
+    raw = data(figs.REPLICATION / "c7_layout_check.json")
+    expected = {
+        ("contiguous", False): [126, 128, 121],
+        ("contiguous", True): [126, 128, 121],
+        ("channels_last", False): [127, 127, 121],
+        ("channels_last", True): [2, 31, 121],
+    }
+    assert raw["n"] == 128
+    for filename in raw["calibration_sources"].values():
+        assert data(figs.RQ3 / filename)["asset"]["sha256"] == raw["checkpoint_sha256"]
+    for row in raw["trials"]:
+        key = row["gpu_layout"], row["environment"]["cudnn_tf32"]
+        target = expected.pop(key)
+        assert set(row["measurements"]) == {"original", "replication"}
+        for result in row["measurements"].values():
+            assert [edge["matches"] for edge in result] == target
+            for edge in result:
+                counts = edge["changed_codes_per_input"]
+                assert len(counts) == 128 and min(counts) >= 0
+                assert sum(counts) == edge["changed_codes"] and counts.count(0) == edge["matches"]
+    assert not expected
+
+
 def test_single_and_multi_seed_byte_columns(monkeypatch, tmp_path):
     from experiments import exp_multiseed_summary as multi
     from experiments.exp4_overhead import run_exp4

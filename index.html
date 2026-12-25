@@ -888,7 +888,7 @@
           </tbody>
         </table>
       </div>
-      <p style="font-size:14px;">复跑使用 RTX 4070 Ti SUPER、PyTorch 2.11.0 和 CUDA 12.8。固定本机前向结果，分别应用<a href="https://github.com/xiangzz/spac/blob/tnsm-p0-20261225/results/rq3_encoding_contract/replication_20261225/c7_calibration_check.json">两组校准步长</a>，三处相同数均为 126、128、121。两批差异的具体原因尚未确定。这项指标衡量不同数值栈的输出一致性，不能用来估算协议误拒率。</p>
+      <p style="font-size:14px;">复跑使用 RTX 4070 Ti SUPER、PyTorch 2.11.0 和 CUDA 12.8。固定本机前向结果，分别应用<a href="https://github.com/xiangzz/spac/blob/tnsm-p0-20261225/results/rq3_encoding_contract/replication_20261225/c7_calibration_check.json">两组校准步长</a>，三处相同数均为 126、128、121。另做<a href="https://github.com/xiangzz/spac/blob/tnsm-p0-20261225/results/rq3_encoding_contract/replication_20261225/c7_layout_check.json">首跳布局对照</a>，固定后续 CPU 张量为连续布局。连续布局下开关 cuDNN TF32，结果均为 126、128、121。改用 channels-last，禁用 TF32 时为 127、127、121，允许 TF32 时为 2、31、121。每个分母为 128。原始记录未给出执行时的内存布局和内核，差异原因仍未确定。独立前向的匹配率不能用来估算转发误拒率。</p>
       <p style="font-size:14px;"><strong>C8 · 接收端精度转换</strong>　对普通分层组的 300 张图像单独做诊断，W2 浮点先转 FP16 再编码，前两处边界分别有 299/300 和 260/300 张出现至少一个码值变化。W1 解码后再做同样转换，两处均为 0/300。CPU 与 CUDA 上的计数相同。按约定顺序实际转发时，S 和 F2 的 W0、W1、W2 各组均接受 300/300。</p>
 
       <figure class="figure-card">

@@ -18,7 +18,7 @@ Run from the checkout root with Python 3.10+. No CIFAR-10 files, GPUs, SSH hosts
 
 ## 2. Repeat the clean encoding measurements
 
-Follow the [dataset instructions](data/README.md) first. The checkpoint at [assets/checkpoints/resnet/cifar10_resnet.pt](assets/checkpoints/resnet/cifar10_resnet.pt) must match the SHA-256 in the [model card](spac/assets/model_card.json). Fixed steps are the absolute maxima for three output edges on training indices 0–1023 divided by 127. The input edge always carries FP32. Use a CUDA build for the last two commands in each set. With one GPU select `cuda:0`. For the reported runs the CPU and CUDA interpreters used two computation threads each.
+Follow the [dataset instructions](data/README.md) first. The checkpoint at [assets/checkpoints/resnet/cifar10_resnet.pt](assets/checkpoints/resnet/cifar10_resnet.pt) must match the SHA-256 in the [model card](spac/assets/model_card.json). Fixed steps are the absolute maxima for three output edges on training indices 0–1023 divided by 127. The input edge always carries FP32. Use a CUDA build for the last two commands in each set. With one GPU select `cuda:0`. For the reported runs the CPU and CUDA interpreters used two computation threads each. The two diagnostics at the end also require a CUDA build.
 
 ```bash
 python spac/tests/b3_c5_numeric.py --device cpu --scheme s
@@ -33,6 +33,7 @@ python spac/tests/b3_c8_nearfrr.py --device cuda:0 --scheme f2
 
 python scripts/export_encoding_results.py --out refine-logs/new-replication
 python scripts/check_stack_calibration.py --device cuda:0 --out refine-logs/step-check.json
+python scripts/check_stack_layout.py --device cuda:0 --out refine-logs/layout-check.json
 ```
 
 `--scheme s` binds recursive state, while `--scheme f2` binds the previous tag. Each scheme has its own `refine-logs/<scheme>/` folder. The full W1 run reads the corresponding C5 calibration. Omitting `--full` measures only 1,000 inputs. Reduced smoke outputs are isolated from full-run calibration. The exporter requires complete results from both schemes and a new destination. The calibration check uses both archived step vectors on a common pair of fresh forward passes.
@@ -46,6 +47,19 @@ The [numerical release](results/rq3_encoding_contract/replication_20261225/) inc
 - **C6** is the [archived F2 observation](results/rq3_encoding_contract/within_cell_b3_c6/b3_c6_results.json). Its shared pool comprises 96 initially correct images (3 × 32) without observed saturation. The first W2 boundary recorded 69 accepted errors at both 50 and 200 steps. The W1 measurement used clean inputs with just one W1 edge and W0 elsewhere. It recorded 96 correct acceptances at each boundary. The archive supplies no matching W1 attack rate or S attack run.
 - **C7** compares separate mixed (CUDA FP32, CPU FP32, CPU FP16) and CPU FP32 forward passes on 128 training images at indices 1024–1151. The [original F2 counts](results/rq3_encoding_contract/mixed_stack_b3_c7/b3_c7_results.json) were 2, 29 and 119 whole-tensor matches. The S and F2 replications gave 126, 128 and 121. The two archived calibration vectors gave the same counts on fresh local captures. The source of the cross-environment discrepancy remains unresolved. Actual forwarding uses a separate 300-image population per contract. Both W1 and W2 accepted 300/300 under both schemes.
 - **C8** separates `forwarding_frr` from `rederivation_frr`. On `ORD`, converting W2 floats through FP16 before re-encoding changed at least one code on 299/300 and 260/300 inputs at the two intermediate edges, versus 0/300 and 0/300 for W1. CPU and CUDA FP16 agreed. With the prescribed forwarding order, all W0, W1 and W2 arms accepted 300/300. The separate near-boundary perturbation appendix uses a different experiment.
+
+### First-hop layout sensitivity
+
+The [C7 layout diagnostic](results/rq3_encoding_contract/replication_20261225/c7_layout_check.json) varies the memory format of the first GPU hop (input and weights) and permission for cuDNN to use TF32. The CPU handoffs are contiguous in all four runs. We compare to a common CPU FP32 pass on training images 1024–1151, batch one. Counts are exact whole-tensor matches, with the same counts under both step vectors.
+
+| First-hop layout | cuDNN TF32 permitted | Edge 1 | Edge 2 | Logits |
+| --- | --- | ---: | ---: | ---: |
+| Contiguous | No | 126/128 | 128/128 | 121/128 |
+| Contiguous | Yes | 126/128 | 128/128 | 121/128 |
+| Channels last | No | 127/128 | 127/128 | 121/128 |
+| Channels last | Yes | 2/128 | 31/128 | 121/128 |
+
+Changing the layout with TF32 permitted moved the first two counts close to the historical ones. The historical archive does not establish the runtime layout or kernels, and the counts differ. This control demonstrates numerical sensitivity on this host. No forwarding decision enters the diagnostic.
 
 ## 3. Timing studies
 
@@ -88,7 +102,7 @@ python scripts/train_validation_vit.py --device cuda:0 --out refine-logs/vit-sel
 python scripts/evaluate_validation_vit.py --selection refine-logs/vit-selection --out refine-logs/vit-new
 ```
 
-Seed 42 draws a stratified validation subset of 500 images per class from the official training split. The remaining 45,000 images train the model for 50 epochs. The first highest validation count is 3,990/5,000 at epoch 45. The [selection record](results/rq3_encoding_contract/vit_validation_20261225/selection.json) includes the complete validation history, the SHA-256 of the checkpoint and hashes of the sorted fit, validation and calibration indices (little-endian int32). The first 1,024 fit indices in dataset order set per-edge steps on CPU before testing. The calibration inputs are unaugmented. Retraining may differ across numerical environments. The released [state dictionary](results/rq3_encoding_contract/vit_validation_20261225/vit_validation.pt) fixes the model for the reported comparison.
+Seed 42 draws a stratified validation subset of 500 images per class from the official training split. The remaining 45,000 images train the model for 50 epochs. The first highest validation count is 3,990/5,000 at epoch 45. The [selection record](results/rq3_encoding_contract/vit_validation_20261225/selection.json) includes the complete validation history, the SHA-256 of the checkpoint and hashes of the sorted fit, validation and calibration indices (little-endian int32). For the first 1,024 fit indices in dataset order, training-device normalization precedes CPU FP32 calibration. Test inference uses the released steps and CPU normalization. The calibration inputs are unaugmented. Retraining may differ across numerical environments. The released [state dictionary](results/rq3_encoding_contract/vit_validation_20261225/vit_validation.pt) fixes the model for the reported comparison.
 
 On each of 10,000 CIFAR-10 test images, we shuffle eight cases, the product of chain lengths 3 and 5 with Plain, S/W0, S/W1 and S/W2. Each uses the same single-host timer as the ResNet paired study. There are 30 warmups per case, then one observation per case and image. The input stays FP32. The intermediate tensors have shape [1,65,64], with two transfers at three hops and four at five. The last edge carries ten logits under the selected contract. Compare the arms within the same depth and model. The records reflect a single training seed and one CPU environment.
 
