@@ -1,0 +1,175 @@
+{
+  "generated_utc": "2026-12-25T05:25:42.299223+00:00",
+  "environment": {
+    "python": "3.11.15",
+    "os": "Windows",
+    "torch": "2.11.0+cu128",
+    "numpy": "2.4.6",
+    "threads": 2,
+    "device": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+    "cuda": "12.8",
+    "cudnn": 91900,
+    "cudnn_tf32": true,
+    "matmul_tf32": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false
+  },
+  "seed": 42,
+  "model": {
+    "image_size": 32,
+    "patch_size": 4,
+    "in_channels": 3,
+    "dim": 64,
+    "heads": 4,
+    "num_layers": 6,
+    "mlp_dim": 256,
+    "num_classes": 10
+  },
+  "epochs": 50,
+  "batch": 256,
+  "training": "AdamW weight decay 0.05, one-cycle peak 0.001, 10% warmup, smoothing 0.1",
+  "augmentation": "4-pixel reflection padding, random crop and horizontal flip",
+  "bf16_autocast_train_only": true,
+  "mean": [
+    0.4914,
+    0.4822,
+    0.4465
+  ],
+  "std": [
+    0.247,
+    0.2435,
+    0.2616
+  ],
+  "source": "CIFAR-10 train only. 500 validation examples per class using NumPy default_rng.",
+  "splits": {
+    "fit": {
+      "n": 45000,
+      "sha256_le_int32": "0b7b0f7fc4a17dd02315b16075a76512d64d96c7982a1a5ccdc01b721dd71739"
+    },
+    "validation": {
+      "n": 5000,
+      "sha256_le_int32": "77e6a0e0408f884b5f2322caf1da8a5959f53ed8f5bccd685d25b9ad8a0460e8"
+    },
+    "calibration": {
+      "n": 1024,
+      "sha256_le_int32": "905fb07dbd95be7b939d36c352672b46f5e4a7adee5465129142d4cbc7cbb152"
+    }
+  },
+  "validation_correct": [
+    1683,
+    2037,
+    2405,
+    2646,
+    2858,
+    2895,
+    3015,
+    3136,
+    3185,
+    3230,
+    3187,
+    3249,
+    3403,
+    3428,
+    3408,
+    3463,
+    3507,
+    3584,
+    3631,
+    3694,
+    3674,
+    3707,
+    3715,
+    3803,
+    3748,
+    3803,
+    3795,
+    3869,
+    3851,
+    3821,
+    3885,
+    3918,
+    3930,
+    3933,
+    3928,
+    3949,
+    3973,
+    3974,
+    3961,
+    3945,
+    3944,
+    3981,
+    3989,
+    3979,
+    3990,
+    3990,
+    3980,
+    3988,
+    3980,
+    3982
+  ],
+  "selection": "earliest highest validation count",
+  "selected_epoch": 45,
+  "checkpoint_sha256": "cc88c95373f82588fedc41b752b2b2321e84329d6d8ea0f4b520752544d76180",
+  "calibration": "First 1,024 fit examples in original index order, no augmentation. CPU FP32 absolute maximum divided by 127 per output edge.",
+  "edges": {
+    "3": {
+      "steps": [
+        0.033191602061113976,
+        0.030976937511774497,
+        0.03744775291502945
+      ],
+      "shapes": [
+        [
+          1,
+          65,
+          64
+        ],
+        [
+          1,
+          65,
+          64
+        ],
+        [
+          1,
+          10
+        ]
+      ]
+    },
+    "5": {
+      "steps": [
+        0.026674640460277167,
+        0.03577448627141517,
+        0.030976937511774497,
+        0.04283802528080978,
+        0.03744775291502945
+      ],
+      "shapes": [
+        [
+          1,
+          65,
+          64
+        ],
+        [
+          1,
+          65,
+          64
+        ],
+        [
+          1,
+          65,
+          64
+        ],
+        [
+          1,
+          65,
+          64
+        ],
+        [
+          1,
+          10
+        ]
+      ]
+    }
+  }
+}
