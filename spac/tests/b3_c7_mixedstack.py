@@ -41,8 +41,8 @@ b3_c5_numeric.FAILS; those failures are propagated into this run's gate
 stratified 200 accuracy), reported as smoke scale; the frozen gates are NOT
 claimed. Smoke populations remain stratified (round-robin across classes).
 
-Run:  python3 spac/tests/b3_c7_mixedstack.py --device cuda:1 [--smoke]
-Writes refine-logs/b3_c7/{results,samples}-<UTC>.jsonl/json (+fixed copies),
+Run:  python3 spac/tests/b3_c7_mixedstack.py --device cuda:0 [--smoke]
+Writes refine-logs/<scheme>/b3_c7/{results,samples}-<UTC>.jsonl/json (+fixed copies),
 acts-<UTC>.npz, B3_C7.md. Exit semantics (review round 2): 0 = completed
 execution, gates pass; 1 = NOT EXECUTED (no usable CUDA device — including a
 selected ordinal that fails the allocation/compute/transfer probe — or
@@ -75,6 +75,7 @@ sys.path.insert(0, str(ROOT))
 from spac.protocol.chain import run_chain, verify  # noqa: E402
 from spac.protocol.encoding import recv_tensor  # noqa: E402
 from spac.tests import b3_c5_numeric as _c5  # noqa: E402
+from spac.tests.run_context import runtime
 from spac.tests.b3_utils import (  # noqa: E402
     CKPT,
     DEV_N,
@@ -198,40 +199,45 @@ def capture_acts(wrapped, indices) -> list[torch.Tensor]:
     return [torch.cat(chunks) for chunks in edges]
 
 
-def write_not_executed(ts: str, reason: str, payload_extra: dict) -> int:
+def write_not_executed(logs: Path, scheme: str, ts: str, reason: str, payload_extra: dict) -> int:
     """Honest no-run report: status NOT EXECUTED, no measurement rows."""
-    out_dir = ROOT / "refine-logs" / "b3_c7"
+    out_dir = logs / "b3_c7"
     out_dir.mkdir(parents=True, exist_ok=True)
-    payload = {"run_id": f"c7-mixedstack-{ts}", "generated_utc": ts,
+    payload = {"scheme": scheme, "run_id": f"c7-mixedstack-{ts}", "generated_utc": ts,
                "status": "NOT EXECUTED", "reason": reason, **payload_extra}
     (out_dir / f"results-{ts}.json").write_text(json.dumps(payload, indent=2, default=str))
-    (ROOT / "refine-logs" / "b3_c7_results.json").write_text(
+    (logs / "b3_c7_results.json").write_text(
         json.dumps(payload, indent=2, default=str))
-    (ROOT / "refine-logs" / "B3_C7.md").write_text(
+    (logs / "B3_C7.md").write_text(
         f"# B3 — C7 混合栈链审计\n\n**Run**: c7-mixedstack-{ts}\n\n"
-        f"**状态**: ❌ NOT EXECUTED — {reason}\n\n（无任何测量行；不宣称任何边界覆盖。）\n")
+        f"**状态**: ❌ NOT EXECUTED — {reason}\n\n（无任何测量行；不宣称任何边界覆盖。）\n", encoding="utf-8")
     print(f"C7 mixed-stack: NOT EXECUTED — {reason}")
     return 1
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--device", default="cuda:1" if torch.cuda.is_available() else "cpu")
+    ap.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--scheme", choices=("s", "f2"), default="s",
+                    help="recursive state (s, manuscript) or predecessor tag (f2, historical control)")
     args = ap.parse_args()
+    logs = ROOT / "refine-logs" / args.scheme
+    if args.smoke:
+        logs = logs / "smoke"
     dev = args.device
     ts = _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
     if not dev.startswith("cuda") or not torch.cuda.is_available():
         return write_not_executed(
-            ts, f"no usable CUDA device (requested {dev!r}, "
+            logs, args.scheme, ts, f"no usable CUDA device (requested {dev!r}, "
                 f"cuda available={torch.cuda.is_available()})",
             {"smoke": bool(args.smoke)})
     try:
         probe_cuda_device(dev)
     except Exception as e:  # noqa: BLE001 — selected ordinal may be unusable
         return write_not_executed(
-            ts, f"CUDA device probe on {dev!r} failed: {type(e).__name__}: {e}",
+            logs, args.scheme, ts, f"CUDA device probe on {dev!r} failed: {type(e).__name__}: {e}",
             {"smoke": bool(args.smoke)})
 
     per_class = SMOKE_PER_CLASS if args.smoke else FRR_PER_CLASS
@@ -263,7 +269,7 @@ def main() -> int:
         wrapped = mixed_stack(shards3, dev)
     except Exception as e:  # noqa: BLE001
         return write_not_executed(
-            ts, f"mixed-stack placement on {dev!r} failed: {type(e).__name__}: {e}",
+            logs, args.scheme, ts, f"mixed-stack placement on {dev!r} failed: {type(e).__name__}: {e}",
             {"smoke": bool(args.smoke), "asset_sha256": sha, "fails": list(FAILS)})
     stack_desc = [{"hop": i + 1, "device": w.device, "dtype": str(w.dtype).split(".")[-1]}
                   for i, w in enumerate(wrapped)]
@@ -277,7 +283,7 @@ def main() -> int:
         acts_ref = capture_acts(shards_ref, dev_idx)
     except Exception as e:  # noqa: BLE001 — divergence capture failure
         return write_not_executed(
-            ts, f"activation capture failed ({type(e).__name__}: {e}) — "
+            logs, args.scheme, ts, f"activation capture failed ({type(e).__name__}: {e}) — "
                 f"partial run NOT claimed as measurement",
             {"smoke": bool(args.smoke), "asset_sha256": sha, "fails": list(FAILS),
              "stack": stack_desc})
@@ -326,9 +332,9 @@ def main() -> int:
             try:  # session construction runs the real shards (shape probing) —
                 # a compute failure there is an execution error, never silently
                 # outside the record (review round 2 fix)
-                sess = build_real_session("f2", wrapped, a0, modes, steps,
+                sess = build_real_session(args.scheme, wrapped, a0, modes, steps,
                                           seed=700 + k)
-                b, _, y = run_chain("f2", sess, wrapped, a0)
+                b, _, y = run_chain(args.scheme, sess, wrapped, a0)
                 ok, r = verify(b, sess, y)
                 if not ok:
                     kind = "reject"
@@ -405,10 +411,10 @@ def main() -> int:
         pred = None
         kind = "accept"
         try:  # session construction included (review round 2 fix)
-            sess = build_real_session("f2", wrapped, a0,
+            sess = build_real_session(args.scheme, wrapped, a0,
                                       ["W0", "W1", "W1", "W1"], steps,
                                       seed=900 + k)
-            b, _, y = run_chain("f2", sess, wrapped, a0)
+            b, _, y = run_chain(args.scheme, sess, wrapped, a0)
             ok, r = verify(b, sess, y)
             if not ok:  # verify-reject labels the row (review round 3 fix):
                 # outcome must not stay "accept" alongside a rejection reason
@@ -484,9 +490,10 @@ def main() -> int:
     else:
         status, exit_code = "EXECUTED (gate failure)", 1
 
-    out_dir = ROOT / "refine-logs" / "b3_c7"
+    out_dir = logs / "b3_c7"
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {
+        "scheme": args.scheme, "environment": runtime(dev),
         "run_id": f"c7-mixedstack-{ts}", "generated_utc": ts, "status": status,
         "smoke": bool(args.smoke),
         "populations": {"frr": f"stratified {per_class}/class x 10 = {len(frr_idx)}",
@@ -510,7 +517,7 @@ def main() -> int:
         "notes": NOTES, "fails": FAILS,
     }
     (out_dir / f"results-{ts}.json").write_text(json.dumps(payload, indent=2, default=str))
-    (ROOT / "refine-logs" / "b3_c7_results.json").write_text(
+    (logs / "b3_c7_results.json").write_text(
         json.dumps(payload, indent=2, default=str))
     (out_dir / f"samples-{ts}.jsonl").write_text(
         "\n".join(json.dumps(r) for r in frr_records + acc_records))
@@ -524,6 +531,7 @@ def main() -> int:
     stack_s = " → ".join(f"hop{s['hop']}·{s['device']}·{s['dtype']}" for s in stack_desc)
     lines = [
         "# B3 — C7 混合栈链审计（论文阶段定向补测；计划 v2 P4.19）", "",
+        f"**Scheme** {args.scheme.upper()}", "",
         f"**Run**: c7-mixedstack-{ts}{' (SMOKE 缩样——正式门槛不宣称通过)' if args.smoke else ''}"
         f" | 栈: {stack_s} | Δ 冻结自 train[:1024]（与 C5 同源）", "",
         f"**人群**: FRR 分层 {per_class}/类 × 10 = {len(frr_idx)}；发散 dev {dev_n}"
@@ -581,7 +589,7 @@ def main() -> int:
         "统计可从归档重算；results JSON 存人群索引与公开种子公式（hop 密钥不归档）。",
         "",
     ]
-    (ROOT / "refine-logs" / "B3_C7.md").write_text("\n".join(lines))
+    (logs / "B3_C7.md").write_text("\n".join(lines), encoding="utf-8")
 
     print(f"C7 mixed-stack: status {status} ({'smoke' if args.smoke else 'official'}); "
           f"gates {'PASS' if gates_ok else 'FAIL'}; "

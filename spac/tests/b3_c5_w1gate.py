@@ -21,7 +21,7 @@ the report.
 Definition under test (frozen W1 deployment configuration):
   - the exact all-W1(edges1-3) arm from the official C5 legal-FRR run
     (modes ["W0","W1","W1","W1"], the frozen calibration steps recorded in
-    refine-logs/b3_c5_results.json, N=3, scheme f2, batch=1);
+    refine-logs/<scheme>/b3_c5_results.json, N=3, scheme S by default, batch=1);
   - the deployment prediction is what the client actually receives:
     recv_tensor over the session's registered OUTPUT edge codec applied to the
     chain's final payload y (same pattern as b3_c6_same_encoding.py:301);
@@ -40,7 +40,7 @@ acceptance (informational — the official 0-reject FRR gate remains the
 replacement gate) and prediction flips vs Plain.
 
 Run:  python3 spac/tests/b3_c5_w1gate.py [--full]
-Writes refine-logs/b3_c5_w1gate/results-<UTC>.json (+fixed copy per mode),
+Writes refine-logs/<scheme>/b3_c5_w1gate/results-<UTC>.json (+fixed copy per mode),
 per-input <UTC>.jsonl, B3_C5_W1GATE.md (covering every run found in the
 directory). Exit 0 iff the gate passes.
 """
@@ -60,6 +60,7 @@ sys.path.insert(0, str(ROOT))
 
 from spac.protocol.chain import run_chain, verify  # noqa: E402
 from spac.protocol.encoding import recv_tensor  # noqa: E402
+from spac.tests.run_context import runtime
 from spac.tests.b3_utils import (  # noqa: E402
     load_split_model,
     build_real_session,
@@ -73,10 +74,11 @@ SEED_BASE = 400                       # distinct from C5-FRR (300+k) and C6
 
 def test_dataset():
     from torchvision.datasets import CIFAR10
+    from spac.tests.run_context import cifar_root
     from torchvision.transforms import Compose, Normalize, ToTensor
     from spac.tests.b3_utils import MEAN, STD
     tf = Compose([ToTensor(), Normalize(MEAN, STD)])
-    return CIFAR10(str(ROOT / "data"), train=False, transform=tf)
+    return CIFAR10(str(cifar_root()), train=False, transform=tf)
 
 
 def plain_reference(model, indices, device="cpu", batch=250):
@@ -103,16 +105,26 @@ def main() -> int:
                     help="evaluate the FULL 10,000-input test population "
                          "(task-accuracy population, MINIMAL_PROJECT.md:200) "
                          "instead of the stratified 1,000 safety-eval subset")
+    ap.add_argument("--scheme", choices=("s", "f2"), default="s",
+                    help="recursive state (s, manuscript) or predecessor tag (f2, historical control)")
     args = ap.parse_args()
+    logs = ROOT / "refine-logs" / args.scheme
 
     # Frozen calibration steps come from the OFFICIAL C5 run — the gate is
     # evaluated on the configuration that was actually deployed there.
-    official = json.loads((ROOT / "refine-logs" / "b3_c5_results.json").read_text())
+    source = logs / "b3_c5_results.json"
+    if not source.is_file():
+        ap.error(f"First run python spac/tests/b3_c5_numeric.py --device cpu --scheme {args.scheme}")
+    official = json.loads(source.read_text(encoding="utf-8"))
+    if official.get("scheme") != args.scheme or official["smoke"] or official["fails"]:
+        ap.error("Calibration must be a successful full C5 run for the selected scheme.")
     steps = official["calibration"]["steps"]
-    if len(steps) != 3 or any(s <= 0 for s in steps):
-        FAILS.append(f"official C5 calibration steps unreadable: {steps!r}")
+    if len(steps) != 3 or any(not np.isfinite(s) or s <= 0 for s in steps):
+        ap.error(f"official C5 calibration steps unreadable: {steps!r}")
 
-    model, shards3, _, _ = load_split_model(3)
+    model, shards3, _, card = load_split_model(3)
+    if official["asset"]["sha256"] != card["checkpoint"]["sha256"]:
+        ap.error("Calibration checkpoint must match the frozen model card.")
     if args.full:
         population = list(range(10_000))
         pop_name = "full test 10,000 (task-accuracy population, plan :200)"
@@ -126,7 +138,7 @@ def main() -> int:
     acc_plain, preds_plain = plain_reference(model, population)
     # cross-check the Plain reference against the archived official C5 per-input
     # predictions on the shared stratified subset (guards against reference drift)
-    c5_samples = sorted((ROOT / "refine-logs" / "b3_c5").glob("samples-*.jsonl"))
+    c5_samples = sorted((logs / "b3_c5").glob("samples-*.jsonl"))
     if c5_samples and not args.full:
         arch = [json.loads(l) for l in c5_samples[-1].read_text().splitlines() if l.strip()]
         by_idx = {r["test_idx"]: r["pred_plain"] for r in arch}
@@ -140,9 +152,9 @@ def main() -> int:
     with torch.no_grad():
         for k, ti in enumerate(population):
             a0 = ds[ti][0].unsqueeze(0)
-            sess = build_real_session("f2", shards3, a0, MODES, steps,
+            sess = build_real_session(args.scheme, shards3, a0, MODES, steps,
                                       seed=SEED_BASE + k)
-            b, _, y = run_chain("f2", sess, shards3, a0)
+            b, _, y = run_chain(args.scheme, sess, shards3, a0)
             ok, r = verify(b, sess, y)
             n_acc += int(ok)
             pred_w1 = int(recv_tensor(sess.edge_cfgs[3], y, (1, 10)).argmax())
@@ -158,24 +170,24 @@ def main() -> int:
     flips = [r for r in rows if r["pred_w1_deployed"] != r["pred_plain"]]
     harmful_flips = [r for r in flips
                      if r["pred_plain"] == r["label"] and r["pred_w1_deployed"] != r["label"]]
+    if n_acc != len(rows):
+        FAILS.append(f"unexpected honest rejection: {n_acc}/{len(rows)} accepted")
     gate_pass = drop_pp <= 1.0
     if not gate_pass:
         FAILS.append(f"W1 deployment accuracy drop {drop_pp:.3f}pp > 1pp gate")
 
+    gate_pass = gate_pass and not FAILS
     ts = _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out_dir = ROOT / "refine-logs" / "b3_c5_w1gate"
+    out_dir = logs / "b3_c5_w1gate"
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {
+        "scheme": args.scheme, "environment": runtime("cpu"),
         "run_id": f"b3-c5w1gate-{ts}", "generated_utc": ts,
+        "asset": {"sha256": official["asset"]["sha256"]},
         "population_mode": "full-10000" if args.full else "stratified-1000",
-        "purpose": "Stage-3 R1 weakness 4: evaluate the frozen W1 deployment "
-                   "accuracy gate (MINIMAL_PROJECT.md) — unexecuted in official "
-                   "C5 (split table is UNQUANTIZED split-vs-Plain equivalence). "
-                   "R2 scope correction: plan :200 fixes task accuracy at the "
-                   "full 10,000; the stratified 1,000 is the safety-eval "
-                   "subset and is reported under its own name.",
+        "purpose": "Paired descriptive accuracy and honest verification on the selected population.",
         "configuration": {
-            "arm": "all-W1(edges1-3)", "modes": MODES, "scheme": "f2", "N": 3,
+            "arm": "all-W1(edges1-3)", "modes": MODES, "scheme": args.scheme, "N": 3,
             "batch": 1, "calibration_steps": steps,
             "calibration_source": f"official {official['run_id']}",
             "seed_base": SEED_BASE,
@@ -201,7 +213,7 @@ def main() -> int:
     (out_dir / f"results-{ts}.json").write_text(json.dumps(payload, indent=2))
     fixed = ("b3_c5_w1gate_full_results.json" if args.full
              else "b3_c5_w1gate_results.json")
-    (ROOT / "refine-logs" / fixed).write_text(json.dumps(payload, indent=2))
+    (logs / fixed).write_text(json.dumps(payload, indent=2))
     (out_dir / f"per-input-{ts}.jsonl").write_text(
         "\n".join(json.dumps(r) for r in rows))
 
@@ -214,13 +226,8 @@ def main() -> int:
         except Exception:  # noqa: BLE001 — corrupt sidecar never breaks the gate
             pass
     lines = [
-        "# B3 — C5 W1 部署精度门槛（Stage-3 R1 评审补测；R2 范围更正后命名）", "",
-        "依据: Stage-3 Round 1 评审 W4（官方 C5 的拆分一致性表是**未量化**"
-        "split-vs-Plain 等价，非 W1 门槛）；Round 2 评审 W4 范围更正: 冻结计划"
-        ":200 将**任务精度**定在全测试 10,000，分层 1,000 是安全评估人群——"
-        "两类运行分列命名，不再把分层子集称作全测试。评审者独立全测试核验"
-        "（review-stage/round2_fulltest.json：Plain 84.17% → W1 84.16%，降幅"
-        "0.01pp，通过）先于本作者官方全测试运行并在此登记。", "",
+        "# B3 — C5 W1 部署精度门槛", "",
+        f"方案 {args.scheme.upper()}。全测试集与分层子集分别列出。", "",
         "| Run | 人群 | Plain acc | W1 部署 acc | 降幅（门槛 ≤1pp） | 一致率 | 翻转 | verify |",
         "|---|---|---|---|---|---|---|---|",
     ]
@@ -246,7 +253,7 @@ def main() -> int:
         "- 部署预测读出: recv_tensor(输出边 cfg, 最终 payload y)——客户端实际"
         "收到的张量（C6 同款模式；R2 评审者逐行重算零差异确认）",
         f"- 种子: {SEED_BASE}+k（与 C5-FRR 的 300+k、C6 区分）",
-        "- verify 接受列为信息性——正式 FRR 门槛仍是官方 300 输入运行",
+        "- 记录完整验证结果，任何诚实拒绝均使本轮检查失败。",
         "",
         "**永久披露**: 训练按 test 择优（test-aware model selection）——绝对精度"
         "受此污染；Plain↔W1 之差是**已观察测试人群上的描述性配对差**（两臂共用"
@@ -256,7 +263,7 @@ def main() -> int:
         "预测/verify 判定）——精度、一致率、翻转均可从归档重算。",
         "",
     ]
-    (ROOT / "refine-logs" / "B3_C5_W1GATE.md").write_text("\n".join(lines))
+    (logs / "B3_C5_W1GATE.md").write_text("\n".join(lines), encoding="utf-8")
 
     print(f"B3 C5 W1GATE[{pop_name.split('(')[0].strip()}]: "
           f"{'PASS' if gate_pass else 'FAIL'}; "

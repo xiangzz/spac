@@ -27,6 +27,7 @@ if str(ROOT) not in sys.path:
 from spac.models.split_resnet import load_frozen_resnet  # noqa: E402
 from spac.protocol.chain import Session, mu_spec_for_shard  # noqa: E402
 from spac.protocol.crypto import digest, gen_key  # noqa: E402
+from spac.tests.run_context import cifar_root
 from spac.tests.session_utils import sid_from_nonce  # noqa: E402
 from spac.protocol.encoding import (  # noqa: E402
     EncodingConfig,
@@ -57,8 +58,10 @@ def sha256_file(p: Path) -> str:
 
 def load_split_model(n_shards: int):
     """Frozen checkpoint + card strides -> (model, shards, meta)."""
+    card = json.loads((ROOT / "spac" / "assets" / "model_card.json").read_text(encoding="utf-8"))
+    if sha256_file(CKPT) != card["checkpoint"]["sha256"]:
+        raise ValueError("CIFAR checkpoint does not match the model card")
     model, meta = load_frozen_resnet(str(CKPT))
-    card = json.loads((ROOT / "spac" / "assets" / "model_card.json").read_text())
     shards = [sh.eval() for sh in model.split(n_shards)]
     return model, shards, meta, card
 
@@ -66,7 +69,7 @@ def load_split_model(n_shards: int):
 def data_batches(indices: list[int], batch: int = 128, device: str = "cpu"):
     """Yield (x_batch, y_batch) tensors for the given CIFAR10 train indices."""
     tf = Compose([ToTensor(), Normalize(MEAN, STD)])
-    ds = CIFAR10(str(ROOT / "data"), train=True, transform=tf)
+    ds = CIFAR10(str(cifar_root()), train=True, transform=tf)
     xs = torch.stack([ds[i][0] for i in indices])
     ys = torch.tensor([ds[i][1] for i in indices])
     for s in range(0, len(indices), batch):
@@ -76,7 +79,7 @@ def data_batches(indices: list[int], batch: int = 128, device: str = "cpu"):
 def stratified_test_indices(per_class: int = STRAT_PER_CLASS) -> list[int]:
     """First `per_class` test indices of each class, class order 0..9."""
     tf = Compose([ToTensor(), Normalize(MEAN, STD)])
-    ds = CIFAR10(str(ROOT / "data"), train=False, transform=tf)
+    ds = CIFAR10(str(cifar_root()), train=False, transform=tf)
     targets = np.array(ds.targets)
     out: list[int] = []
     for c in range(10):

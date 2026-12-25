@@ -108,7 +108,9 @@ class SplitVisionTransformer(nn.Module):
         for shard_idx in range(num_shards):
             size = base + (1 if shard_idx < remainder else 0)
             shard_components = components[idx : idx + size]
-            shards.append(nn.Sequential(*shard_components))
+            # Nine components at depth six. Historical N=10 includes a final
+            # forwarding-only hop, which carries no additional transformer block.
+            shards.append(nn.Sequential(*shard_components) if size else nn.Identity())
             idx += size
         return shards
 

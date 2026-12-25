@@ -281,9 +281,10 @@ def load_inputs(m: int):
     class-major, so the first 8 indices are all one class — recorded in the
     results and the report, never presented as a stratified sample."""
     from torchvision.datasets import CIFAR10
+    from spac.tests.run_context import cifar_root
     from torchvision.transforms import Compose, Normalize, ToTensor
     from spac.tests.b3_utils import MEAN, STD, stratified_test_indices
-    ds = CIFAR10(str(ROOT / "data"), train=False,
+    ds = CIFAR10(str(cifar_root()), train=False,
                  transform=Compose([ToTensor(), Normalize(MEAN, STD)]))
     idx = stratified_test_indices()[:m]
     labels = [int(ds[i][1]) for i in idx]

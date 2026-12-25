@@ -53,8 +53,8 @@ b3_c5_numeric.FAILS; those failures are propagated into this run's gate.
 --smoke: 3/class ORD, top-30 NEAR, receiver arms {cpu-fp32, cpu-fp16} only.
 Official gates are NOT claimed at smoke scale.
 
-Run:  python3 spac/tests/b3_c8_nearfrr.py [--device cuda:1] [--smoke]
-Writes refine-logs/b3_c8/{results,selection,samples,perinput-b,plain}-<UTC>
+Run:  python3 spac/tests/b3_c8_nearfrr.py [--device cuda:0] [--smoke]
+Writes refine-logs/<scheme>/b3_c8/{results,selection,samples,perinput-b,plain}-<UTC>
 .json[l] (+fixed copy), acts-<UTC>.npz, B3_C8.md. Exit semantics (review
 round 2): 0 = completed execution, gates pass; 1 = completed execution with
 a frozen-gate failure; 2 = INCOMPLETE execution (any chain/readout/mode-(b)
@@ -89,6 +89,7 @@ from spac.protocol.encoding import (  # noqa: E402
     recv_tensor,
 )
 from spac.tests import b3_c5_numeric as _c5  # noqa: E402
+from spac.tests.run_context import runtime
 from spac.tests.b3_utils import (  # noqa: E402
     CKPT,
     build_real_session,
@@ -217,9 +218,14 @@ def rederive_codes_w2(payload: bytes, shape, step: float, dev: str,
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--device", default="cuda:1" if torch.cuda.is_available() else "cpu")
+    ap.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--scheme", choices=("s", "f2"), default="s",
+                    help="recursive state (s, manuscript) or predecessor tag (f2, historical control)")
     args = ap.parse_args()
+    logs = ROOT / "refine-logs" / args.scheme
+    if args.smoke:
+        logs = logs / "smoke"
     dev = args.device
     near_n = SMOKE_NEAR_N if args.smoke else NEAR_N
     per_class = SMOKE_PER_CLASS if args.smoke else ORD_PER_CLASS
@@ -268,9 +274,9 @@ def main() -> int:
                     # probing) — a compute failure there is an execution
                     # error with a record, never outside the archive
                     # (review round 2 fix)
-                    sess = build_real_session("f2", shards3, a0, modes, steps,
+                    sess = build_real_session(args.scheme, shards3, a0, modes, steps,
                                               seed=800 + k)
-                    b, _, y = run_chain("f2", sess, shards3, a0)
+                    b, _, y = run_chain(args.scheme, sess, shards3, a0)
                     ok, r = verify(b, sess, y)
                     if not ok:
                         kind = "reject"
@@ -513,9 +519,10 @@ def main() -> int:
         status, exit_code = "EXECUTED (gate failure)", 1
 
     ts = _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out_dir = ROOT / "refine-logs" / "b3_c8"
+    out_dir = logs / "b3_c8"
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {
+        "scheme": args.scheme, "environment": runtime(dev),
         "run_id": f"c8-nearfrr-{ts}", "generated_utc": ts, "status": status,
         "smoke": bool(args.smoke), "requested_device": dev,
         "selection_rule": ("bottom-N of full test 10,000 by min-element boundary "
@@ -537,7 +544,7 @@ def main() -> int:
         "notes": NOTES, "fails": FAILS,
     }
     (out_dir / f"results-{ts}.json").write_text(json.dumps(payload, indent=2, default=str))
-    (ROOT / "refine-logs" / "b3_c8_results.json").write_text(
+    (logs / "b3_c8_results.json").write_text(
         json.dumps(payload, indent=2, default=str))
     (out_dir / f"selection-{ts}.json").write_text(
         json.dumps({"near_top": near_sel, "all_10000_scores": all_scores}))
@@ -559,6 +566,7 @@ def main() -> int:
     gates_ok = not FAILS
     lines = [
         "# B3 — C8 近边界双模式 FRR 审计（论文阶段定向补测；计划 v2 P4.20）", "",
+        f"**Scheme** {args.scheme.upper()}", "",
         f"**Run**: c8-nearfrr-{ts}{' (SMOKE 缩样)' if args.smoke else ''}"
         f" | 选群规则: 全测试 10,000 按最小边界距(Δ)升序取底 {near_n}（参考 cpu-fp32，"
         f"边 1–2，冻结 Δ） | ORD = 分层 {per_class}/类", "",
@@ -613,7 +621,7 @@ def main() -> int:
         "公开种子公式入 results；hop 密钥不归档。",
         "",
     ]
-    (ROOT / "refine-logs" / "B3_C8.md").write_text("\n".join(lines))
+    (logs / "B3_C8.md").write_text("\n".join(lines), encoding="utf-8")
 
     print(f"C8 near-boundary FRR: status {status} "
           f"({'smoke' if args.smoke else 'official'}); "

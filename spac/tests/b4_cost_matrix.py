@@ -755,9 +755,10 @@ def main() -> int:
     strat = stratified_test_indices()
     pool = spread_pool(strat, M_INPUTS)
     from torchvision.datasets import CIFAR10
+    from spac.tests.run_context import cifar_root
     from torchvision.transforms import Compose, Normalize, ToTensor
     tf = Compose([ToTensor(), Normalize(MEAN, STD)])
-    ds = CIFAR10(str(ROOT / "data"), train=False, transform=tf)
+    ds = CIFAR10(str(cifar_root()), train=False, transform=tf)
     inputs = [ds[i][0].unsqueeze(0) for i in pool]
     pool_classes = [int(ds[i][1]) for i in pool]
 

@@ -1,0 +1,50 @@
+{
+  "generated_utc": "2026-12-25T04:56:37.210902+00:00",
+  "environment": {
+    "python": "3.11.15",
+    "os": "Windows",
+    "torch": "2.11.0+cu128",
+    "numpy": "2.4.6",
+    "threads": 2,
+    "device": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+    "cuda": "12.8",
+    "cudnn": 91900,
+    "cudnn_tf32": true,
+    "matmul_tf32": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false
+  },
+  "checkpoint_sha256": "b8c4bb75449b2cd2dd35f597d8285487683ff2a9993ee0cc6cdd2bb3b05e88e9",
+  "input": "CIFAR-10 train[1024:1152], batch 1",
+  "n": 128,
+  "metric": "C7 exact whole-tensor code matches, shared captures on this host",
+  "calibrations": {
+    "original": {
+      "source": "mixed_stack_b3_c7/b3_c7_results.json",
+      "steps": [
+        0.08129328630101962,
+        0.06322929802842027,
+        0.17140242809385764
+      ],
+      "matches": [
+        126,
+        128,
+        121
+      ]
+    },
+    "replication": {
+      "source": "replication_20261225/s/b3_c7.json",
+      "steps": [
+        0.08129328630101962,
+        0.06322931304691344,
+        0.17140242809385764
+      ],
+      "matches": [
+        126,
+        128,
+        121
+      ]
+    }
+  }
+}

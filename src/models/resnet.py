@@ -1,4 +1,4 @@
-"""Split ResNet-18 模型及分片接口"""
+"""Custom CIFAR ResNet with six residual blocks and contiguous atom splits."""
 
 import torch
 import torch.nn as nn
@@ -30,8 +30,8 @@ class BasicBlock(nn.Module):
         return self.relu(out)
 
 
-class SplitResNet18(nn.Module):
-    """轻量级 ResNet-18，支持按 stage 切分为 N 段"""
+class SplitCifarResNet(nn.Module):
+    """Three stages, two BasicBlocks each. Splits may be inside a stage."""
     def __init__(self, num_classes: int = 10, in_channels: int = 3):
         super().__init__()
         # 缩小通道数以适配边缘场景
@@ -88,9 +88,13 @@ class SplitResNet18(nn.Module):
         return shards
 
 
+# Backwards-compatible import name for historical experiment scripts.
+SplitResNet18 = SplitCifarResNet
+
+
 def create_resnet_shards(num_classes: int, in_channels: int,
                          num_shards: int, seed: int = 42) -> List[nn.Module]:
-    """创建 ResNet-18 并切分为指定数量的分片"""
+    """Initialize a seeded CIFAR ResNet without loading checkpoint weights."""
     torch.manual_seed(seed)
-    model = SplitResNet18(num_classes, in_channels)
+    model = SplitCifarResNet(num_classes, in_channels)
     return model.split(num_shards)

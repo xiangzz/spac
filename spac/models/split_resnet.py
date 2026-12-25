@@ -101,7 +101,7 @@ def load_frozen_resnet(
     stage_strides: tuple[int, int, int] | None = None,
 ) -> tuple[nn.Module, dict]:
     """Load the frozen checkpoint. If stage_strides is None, use spac/assets/model_card.json."""
-    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     state = ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt
     if stage_strides is None:
         import json

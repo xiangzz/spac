@@ -33,7 +33,7 @@ test 1000 (permanent disclosure: training selected on the test set).
 smoke scale — the frozen 95%-upper gate is NOT claimed at smoke scale).
 
 Run:  python3 spac/tests/b3_c5_numeric.py [--device cuda:0] [--smoke]
-Writes refine-logs/b3_c5/results-<UTC>.json (+copy), samples-<UTC>.jsonl
+Writes refine-logs/<scheme>/b3_c5/results-<UTC>.json (+copy), samples-<UTC>.jsonl
 (per-input eval predictions + split errors), frr-<UTC>.jsonl (per-input FRR
 verdicts), acts-<UTC>.npz (raw per-sample edge activations per arm),
 B3_C5.md. Exit 0 iff the engineering gates pass (sha / real strides / sanity
@@ -55,6 +55,7 @@ sys.path.insert(0, str(ROOT))
 
 from spac.protocol.chain import run_chain, verify  # noqa: E402
 from spac.protocol.encoding import encode_W1  # noqa: E402
+from spac.tests.run_context import runtime
 from spac.tests.b3_utils import (  # noqa: E402
     CKPT,
     DEV_N,
@@ -82,9 +83,10 @@ def fail(msg: str) -> None:
 
 def test_dataset():
     from torchvision.datasets import CIFAR10
+    from spac.tests.run_context import cifar_root
     from torchvision.transforms import Compose, Normalize, ToTensor
     tf = Compose([ToTensor(), Normalize(MEAN, STD)])
-    return CIFAR10(str(ROOT / "data"), train=False, transform=tf)
+    return CIFAR10(str(cifar_root()), train=False, transform=tf)
 
 
 def eval_accuracy(model, indices, device, batch=250):
@@ -220,7 +222,12 @@ def main() -> int:
     ap.add_argument("--smoke", action="store_true",
                     help="explicit reduced scale (reported as smoke; the "
                          "frozen 95%%-upper FRR gate is NOT claimed)")
+    ap.add_argument("--scheme", choices=("s", "f2"), default="s",
+                    help="recursive state (s, manuscript) or predecessor tag (f2, historical control)")
     args = ap.parse_args()
+    logs = ROOT / "refine-logs" / args.scheme
+    if args.smoke:
+        logs = logs / "smoke"
     dev = args.device
     per_class = SMOKE_PER_CLASS if args.smoke else FRR_PER_CLASS
     official_frr_scale = per_class == FRR_PER_CLASS
@@ -295,9 +302,9 @@ def main() -> int:
         reject_reasons: dict[str, int] = {}
         for k, ti in enumerate(frr_idx):
             a0 = ds[ti][0].unsqueeze(0)
-            sess = build_real_session("f2", shards3, a0, modes, steps, seed=300 + k)
+            sess = build_real_session(args.scheme, shards3, a0, modes, steps, seed=300 + k)
             try:
-                b, _, y = run_chain("f2", sess, shards3, a0)
+                b, _, y = run_chain(args.scheme, sess, shards3, a0)
                 ok, r = verify(b, sess, y)
             except Exception as e:  # noqa: BLE001 — honest crashes are failures
                 ok, r = False, f"EXC {type(e).__name__}: {e}"
@@ -440,9 +447,10 @@ def main() -> int:
 
     # ---------------- report ----------------
     ts = _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out_dir = ROOT / "refine-logs" / "b3_c5"
+    out_dir = logs / "b3_c5"
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {
+        "scheme": args.scheme, "environment": runtime(dev),
         "run_id": f"b3-c5-{ts}", "generated_utc": ts,
         "smoke": bool(args.smoke),
         "asset": {"sha256": sha, "strides_loaded_model": strides,
@@ -454,7 +462,7 @@ def main() -> int:
         "device_arms_not_executed": bool(gpu_note), "notes": NOTES, "fails": FAILS,
     }
     (out_dir / f"results-{ts}.json").write_text(json.dumps(payload, indent=2, default=str))
-    (ROOT / "refine-logs" / "b3_c5_results.json").write_text(
+    (logs / "b3_c5_results.json").write_text(
         json.dumps(payload, indent=2, default=str))
     (out_dir / f"samples-{ts}.jsonl").write_text(
         "\n".join(json.dumps(r) for r in sample_rows))
@@ -473,6 +481,7 @@ def main() -> int:
     gates_ok = not FAILS
     lines = [
         "# B3 — C5 资产核验 + 数值兼容审计", "",
+        f"**Scheme** {args.scheme.upper()}", "",
         f"**Run**: b3-c5-{ts}{' (SMOKE 缩样——正式门槛不宣称通过)' if args.smoke else ''} |"
         f" 资产: frozen ResNet 实测 strides {strides} | calibration=train[:1024] |"
         f" dev=train[1024:1152] | eval=stratified test 1000 | 数值主臂 batch=1", "",
@@ -524,7 +533,7 @@ def main() -> int:
         f"acts-{ts}.npz 原始逐样本激活（各臂×边）——QMatch/ε/边界距离/饱和切分均可从归档重算。",
         "",
     ]
-    (ROOT / "refine-logs" / "B3_C5.md").write_text("\n".join(lines))
+    (logs / "B3_C5.md").write_text("\n".join(lines), encoding="utf-8")
 
     drop_s = ", ".join(f"N={r['N']}:{r['drop_pp']:.2f}pp" for r in split_rows)
     frr_s = ", ".join(f"{r['arm']}:{r['accepted']}/{r['n']}" for r in frr_rows)

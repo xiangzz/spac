@@ -36,6 +36,8 @@ def test_vit_supports_n10_split() -> None:
         seed=42,
     )
     assert len(shards) == 10
+    assert isinstance(shards[-1], torch.nn.Identity)
+    assert all(len(shard) == 1 for shard in shards[:-1])
     x_input = torch.randn(1, RESNET_INPUT_CHANNELS, VIT_IMAGE_SIZE, VIT_IMAGE_SIZE)
     activation = x_input
     with torch.no_grad():

@@ -216,9 +216,10 @@ def main() -> int:
 
     # honest-prediction screen on the stratified 1000 (clean-correct pool)
     from torchvision.datasets import CIFAR10
+    from spac.tests.run_context import cifar_root
     from torchvision.transforms import Compose, Normalize, ToTensor
     tf = Compose([ToTensor(), Normalize((0.4914, 0.4822, 0.4465), (0.2470, 0.2435, 0.2616))])
-    ds = CIFAR10(str(ROOT / "data"), train=False, transform=tf)
+    ds = CIFAR10(str(cifar_root()), train=False, transform=tf)
     strat = stratified_test_indices()
     with torch.no_grad():
         xs = torch.stack([ds[i][0] for i in strat])
